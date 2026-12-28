@@ -21,6 +21,7 @@ PRIVATE_TEXT = {
     "非公開の文書へのリンク": re.compile(r"claude\.ai/(code/)?artifact/\w+"),
 }
 COMMIT = re.compile(r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S.*")
+TRAILER = re.compile(r"^(?:Co-Authored-By:.*(?:claude|anthropic)|Claude-Session:).*$", re.M | re.I)
 BRANCH = re.compile(r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9][a-z0-9.-]*")
 TASK = re.compile(r"v\d+\.\d+-[a-z]\d+-\d+(?!\d)", re.I)
 # これより短い行は、言い回しがたまたま同じになりうるので重複とみなさない
@@ -128,6 +129,16 @@ def check_commits(revisions):
             yield f"Conventional Commits の形ではない: {subject}"
 
 
+def check_trailers(revisions):
+    """コミットに、作ったエージェントやセッションの情報を残さない。マージのときにGitHubが作るコミットは除く。"""
+    bodies = subprocess.run(
+        ["git", "log", "--no-merges", "--perl-regexp", "--committer=^(?!GitHub <)", "--format=%h %B", *revisions],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout
+    for line in TRAILER.findall(bodies):
+        yield f"コミットに入れない行がある: {line}"
+
+
 def check_pull_request(branch, title):
     """ブランチ名はコミットと同じ種類で始める。feat のPRは、計画のタスク1つだけを扱う。"""
     if not BRANCH.fullmatch(branch):
@@ -153,6 +164,7 @@ def main():
         *check_plan(texts["docs/plan.md"]),
         *check_styles(files),
         *check_commits(revisions),
+        *check_trailers(revisions),
         *(check_pull_request(branch, os.environ.get("PR_TITLE", "")) if (branch := os.environ.get("PR_BRANCH")) else []),
     ]
     print("\n".join(errors) or "check.py: 問題なし")
