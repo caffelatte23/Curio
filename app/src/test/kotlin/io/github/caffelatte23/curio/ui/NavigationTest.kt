@@ -26,7 +26,7 @@ class NavigationTest {
 
     @Test
     fun `タブの上に開いた画面では、どのタブでもない`() {
-        stack.add(QuickAddScreen)
+        stack.add(ItemDetailScreen("1"))
         assertNull(stack.currentTab())
     }
 }

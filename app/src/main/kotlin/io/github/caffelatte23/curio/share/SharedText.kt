@@ -3,13 +3,20 @@ package io.github.caffelatte23.curio.share
 import io.github.caffelatte23.curio.item.ItemDraft
 
 /**
- * 共有された文を下書きにする。
+ * 共有された文と、そこから作った下書き。
  * 件名があれば（ブラウザのページ名など）題名にし、なければ1行目を題名、残りをひとことにする。
  */
-fun sharedDraft(subject: String?, text: String?): ItemDraft {
-    val body = text.orEmpty().trim()
-    val firstLine = body.lineSequence().first().trim()
-    val title = subject?.trim().orEmpty().ifEmpty { firstLine }
-    val line = if (firstLine == title) body.lineSequence().drop(1).joinToString("\n") else body
-    return ItemDraft(title = title, line = line.trim())
+class SharedText(subject: String?, text: String?) {
+    val text: String = text.orEmpty().trim()
+    val titleFromFirstLine: Boolean
+    val draft: ItemDraft
+
+    init {
+        val firstLine = this.text.lineSequence().first().trim()
+        val subjectTitle = subject?.trim().orEmpty()
+        titleFromFirstLine = subjectTitle.isEmpty() && firstLine.isNotEmpty()
+        val title = subjectTitle.ifEmpty { firstLine }
+        val line = if (firstLine == title) this.text.lineSequence().drop(1).joinToString("\n") else this.text
+        draft = ItemDraft(title = title, line = line.trim())
+    }
 }

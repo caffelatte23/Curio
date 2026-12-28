@@ -4,4 +4,11 @@
         <!-- 起動の一瞬に見える色。標準のテーマの背景とそろえる -->
         <item name="android:windowBackground">@color/ic_launcher_background</item>
     </style>
+
+    <!-- 共有元の画面を後ろに見せたまま、下から面を出す -->
+    <style name="Theme.Curio.Sheet">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

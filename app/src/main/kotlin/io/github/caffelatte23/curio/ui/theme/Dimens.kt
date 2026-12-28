@@ -29,6 +29,10 @@ object Sizes {
     /** 画面の下に置く、主なボタンの高さ。 */
     val MainButton = 54.dp
     val Fab = 58.dp
+
+    /** 並べて1つを選ぶボタンの高さ。 */
+    val Segment = 44.dp
+    val DashLength = 4.dp
     val AppMark = 30.dp
     val AppMarkIcon = 17.dp
 

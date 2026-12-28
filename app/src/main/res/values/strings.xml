@@ -8,7 +8,7 @@
     <string name="expand">開く</string>
     <string name="collapse">閉じる</string>
     <string name="undo">取り消す</string>
-    <string name="optional">%1$s（なくてもよい）</string>
+    <string name="optional">なくてもよい</string>
     <string name="separator">・</string>
 
     <string name="box_empty">箱はまだ空です。右下のボタンか、ほかのアプリの共有から案を入れられます。</string>
@@ -42,6 +42,9 @@
     </string-array>
 
     <string name="share_label">Curioの箱に入れる</string>
+    <string name="close">閉じる</string>
+    <string name="shared_text">共有された文</string>
+    <string name="title_from_first_line">1行目から入れました</string>
     <string name="cancel">やめる</string>
     <string name="share_done">箱に入れました</string>
 

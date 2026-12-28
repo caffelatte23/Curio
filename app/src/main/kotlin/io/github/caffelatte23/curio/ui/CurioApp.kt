@@ -45,7 +45,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     onTabClick = backStack::switchTo,
                     snackbarHostState = snackbarHostState,
                     floatingActionButton = {
-                        QuickAddButton(onClick = { backStack.open(QuickAddScreen) })
+                        QuickAdd(onAdd = viewModel::add)
                     },
                 ) { padding ->
                     BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, padding)
@@ -60,17 +60,6 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         onItemClick = { backStack.open(ItemDetailScreen(it.id)) },
                         onReturnToBox = { viewModel.move(it, ItemState.Box) },
                         contentPadding = padding,
-                    )
-                }
-            }
-            entry<QuickAddScreen> { screen ->
-                BackScaffold(stringResource(R.string.quick_add), { backStack.remove(screen) }, snackbarHostState) {
-                    QuickAdd(
-                        onAdd = { draft ->
-                            // 2度押しで2件入らないよう、画面を閉じられたときだけ入れる
-                            if (backStack.remove(screen)) viewModel.add(draft)
-                        },
-                        modifier = Modifier.padding(it).consumeWindowInsets(it),
                     )
                 }
             }
