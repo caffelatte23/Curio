@@ -3,8 +3,6 @@ package io.github.caffelatte23.curio.ui
 import android.content.res.Resources
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -16,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,9 +45,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     onTabClick = backStack::switchTo,
                     snackbarHostState = snackbarHostState,
                     floatingActionButton = {
-                        FloatingActionButton(onClick = { backStack.open(QuickAddScreen) }) {
-                            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.quick_add))
-                        }
+                        QuickAddButton(onClick = { backStack.open(QuickAddScreen) })
                     },
                 ) { padding ->
                     BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, padding)
@@ -81,12 +76,19 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
             }
             entry<ItemDetailScreen> { screen ->
                 val item by remember(screen.id) { viewModel.item(screen.id) }.collectAsStateWithLifecycle(null)
-                BackScaffold(item?.title.orEmpty(), { backStack.remove(screen) }, snackbarHostState) { padding ->
+                BackScaffold(
+                    // 題名はすぐ下に大きく出るので、上のバーには出さない
+                    title = "",
+                    onBack = { backStack.remove(screen) },
+                    snackbarHostState = snackbarHostState,
+                    bottomBar = {
+                        item?.let { current -> ItemDetailActions(current, onMove = { viewModel.move(current, it) }) }
+                    },
+                ) { padding ->
                     item?.let { current ->
                         ItemDetail(
                             item = current,
                             onEdit = { viewModel.edit(screen.id, it) },
-                            onMove = { viewModel.move(current, it) },
                             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                         )
                     }
