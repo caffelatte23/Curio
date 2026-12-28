@@ -16,8 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.caffelatte23.curio.R
-import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.ui.theme.Backdrop
 import io.github.caffelatte23.curio.ui.theme.CurioTheme
 import io.github.caffelatte23.curio.ui.theme.GlassSurface
@@ -154,25 +151,6 @@ fun BackScaffold(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun clearTopBar(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-
-@Composable
-fun ItemRow(
-    item: ItemEntity,
-    supporting: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable (() -> Unit)? = null,
-) {
-    ListItem(
-        onClick = onClick,
-        modifier = modifier,
-        trailingContent = trailing,
-        supportingContent = { Text(supporting) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    ) {
-        Text(item.title)
-    }
-}
 
 @Composable
 fun EmptyMessage(text: String, modifier: Modifier = Modifier) {

@@ -63,7 +63,6 @@
     <string name="stale">「%1$s」が%2$d日うごいていません</string>
     <string name="moved_today">今日うごいた</string>
     <string name="moved_days_ago">%1$d日前にうごいた</string>
-    <string name="group_count">%1$s %2$d</string>
 
     <string name="notice_added">「%1$s」を箱に入れました</string>
     <string name="notice_returned">「%1$s」を箱に戻しました</string>
