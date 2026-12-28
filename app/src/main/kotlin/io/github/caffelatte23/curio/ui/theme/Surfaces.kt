@@ -58,7 +58,15 @@ fun Modifier.coverBadge(shape: Shape): Modifier = clip(shape).background(Color.B
 @Composable
 fun accentTint(): Color = CurioTheme.colors.accent.stops[1].color.copy(alpha = 0.16f)
 
-/** 引用した文の、点線の面。 */
+/** 止まった案の知らせの面。暖色の操作と混ざらない色にする。 */
+@Composable
+fun Modifier.noticeCard(shape: Shape): Modifier {
+    val tint = CurioTheme.colors.notice
+    val fill = Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.04f)))
+    return clip(shape).background(fill).border(Sizes.Hairline, tint.copy(alpha = 0.3f), shape)
+}
+
+/** 点線の面。引用した文や、たたんだ一覧に使う。 */
 @Composable
 fun Modifier.dashedCard(shape: Shape): Modifier {
     val colors = CurioTheme.colors

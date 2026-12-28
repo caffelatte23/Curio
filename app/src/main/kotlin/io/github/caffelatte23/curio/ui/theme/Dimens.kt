@@ -45,6 +45,10 @@ object Sizes {
     val CoverHeight = 128.dp
     val CoverIcon = 70.dp
 
+    /** 進行中の見出しの点と、カードの棒。 */
+    val GroupDot = 8.dp
+    val Bar = 4.dp
+
     /** 状態の道のりの点と線。 */
     val StepDot = 16.dp
     val StepRing = 5.dp

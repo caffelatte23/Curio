@@ -35,7 +35,7 @@ data class CurioColors(
     val accentHighlight: Color,
     val button: Color,
     val onButton: Color,
-    /** 止まった案の知らせ。[noticeInk] はその上の文字。 */
+    /** 止まった案の知らせ。面には薄めて敷き、文字と線は [noticeInk] にする。 */
     val notice: Color,
     val noticeInk: Color,
     val covers: Covers,
