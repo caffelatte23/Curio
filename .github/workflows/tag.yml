@@ -1,0 +1,26 @@
+name: タグ
+
+on:
+  push:
+    branches: [develop]
+    paths: [app/build.gradle.kts]
+
+permissions: {}
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # 書き込めるのはこのジョブだけにし、PRのコードは動かさない
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: 版が上がっていたら、前の版にタグを打つ
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: scripts/tag-release.sh "$BEFORE" "$AFTER"
