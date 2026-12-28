@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.core.ktx)
     implementation(libs.datastore.preferences)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.room.runtime)

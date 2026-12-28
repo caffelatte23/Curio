@@ -5,6 +5,59 @@
     <string name="tab_progress">進行中</string>
     <string name="quick_add">ひとこと追加</string>
     <string name="back">戻る</string>
-    <string name="box_empty">箱はまだ空です</string>
-    <string name="progress_empty">進行中の案はありません</string>
+    <string name="expand">開く</string>
+    <string name="collapse">閉じる</string>
+    <string name="undo">取り消す</string>
+    <string name="optional">%1$s（なくてもよい）</string>
+    <string name="separator">・</string>
+
+    <string name="box_empty">箱はまだ空です。右下のボタンか、ほかのアプリの共有から案を入れられます。</string>
+    <string name="was_started">一度着手</string>
+    <string name="source_claude">Claudeから</string>
+    <string name="source_share">共有</string>
+    <string name="source_manual">ひとこと</string>
+    <string name="size_weekend">週末</string>
+    <string name="size_two_weekends">2週末</string>
+    <string name="size_month">1か月</string>
+
+    <string name="item_title">題名</string>
+    <string name="item_line">ひとこと</string>
+    <string name="item_note">メモ</string>
+    <string name="item_field">分野</string>
+    <string name="item_size">大きさ</string>
+    <string name="add_to_box">箱に入れる</string>
+    <string name="quick_add_title_hint">例：冷蔵庫の中身を写真で残す</string>
+    <string name="quick_add_line_hint">どんなものか、なぜ作りたいか</string>
+    <string-array name="fields">
+        <item>CLI</item>
+        <item>バックエンド</item>
+        <item>モバイル</item>
+        <item>生活</item>
+        <item>デザイン</item>
+    </string-array>
+
+    <string name="share_label">Curioの箱に入れる</string>
+    <string name="cancel">やめる</string>
+    <string name="share_done">箱に入れました</string>
+
+    <string name="state_proposed">届いた案</string>
+    <string name="state_skipped">見送り</string>
+    <string name="state_box">箱</string>
+    <string name="state_started">着手</string>
+    <string name="state_designing">設計中</string>
+    <string name="state_building">実装中</string>
+    <string name="state_done">形になった</string>
+    <string name="start">着手する</string>
+    <string name="advance_to">「%1$s」にする</string>
+    <string name="return_to_box">箱に戻す</string>
+
+    <string name="progress_empty">進行中の案はありません。箱の案に着手すると、ここに並びます。</string>
+    <string name="stale">「%1$s」が%2$d日うごいていません</string>
+    <string name="moved_today">今日うごいた</string>
+    <string name="moved_days_ago">%1$d日前にうごいた</string>
+    <string name="group_count">%1$s %2$d</string>
+
+    <string name="notice_added">「%1$s」を箱に入れました</string>
+    <string name="notice_returned">「%1$s」を箱に戻しました</string>
+    <string name="notice_moved">「%1$s」を進めました</string>
 </resources>

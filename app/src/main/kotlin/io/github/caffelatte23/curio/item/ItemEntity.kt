@@ -35,5 +35,8 @@ fun ItemEntity.moveTo(target: ItemState): ItemEntity {
     )
 }
 
+/** 最後に変えてからの日数。 */
+fun ItemEntity.idleDays(now: Instant): Int = Duration.between(updatedAt, now).toDays().coerceAtLeast(0).toInt()
+
 /** 進行中のまま10日変わっていなければ「うごいていません」と知らせる。 */
 fun ItemEntity.isStale(now: Instant): Boolean = state.isInProgress && Duration.between(updatedAt, now) >= STALE_AFTER

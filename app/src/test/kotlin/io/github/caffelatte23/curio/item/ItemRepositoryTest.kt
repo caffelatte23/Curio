@@ -22,7 +22,7 @@ class ItemRepositoryTest {
 
     @Test
     fun `自分の案は、番号なしで箱に入る`() = runBlocking {
-        val item = repository.add(ItemSource.Share, "題", "ひとこと")
+        val item = repository.add(ItemSource.Share, ItemDraft("題", "ひとこと"))
 
         assertEquals(item, dao.findById(item.id))
         assertEquals(ItemState.Box, item.state)
@@ -34,13 +34,13 @@ class ItemRepositoryTest {
     @Test
     fun `Claudeの案は端末では作れない`() {
         assertThrows(IllegalArgumentException::class.java) {
-            runBlocking { repository.add(ItemSource.Claude, "題") }
+            runBlocking { repository.add(ItemSource.Claude, ItemDraft("題")) }
         }
     }
 
     @Test
     fun `変えると updatedAt が進み、取り消すと値だけが元に戻る`() = runBlocking {
-        val item = repository.add(ItemSource.Manual, "題")
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
 
         now = T0.plusSeconds(1)
         val change = repository.change(item.id) { it.moveTo(ItemState.Started) }
@@ -54,7 +54,7 @@ class ItemRepositoryTest {
 
     @Test
     fun `取り消しても、あとから変わったほかの項目は残る`() = runBlocking {
-        val item = repository.add(ItemSource.Manual, "題")
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
         val change = repository.change(item.id) { it.moveTo(ItemState.Started) }
         repository.change(item.id) { it.copy(note = "メモ") }
         dao.update(dao.findById(item.id)!!.copy(seq = 42))
@@ -67,8 +67,32 @@ class ItemRepositoryTest {
     }
 
     @Test
+    fun `次の変更のあとに前の変更を取り消しても、状態は飛ばない`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
+        val start = repository.change(item.id) { it.moveTo(ItemState.Started) }
+        val back = repository.change(item.id) { it.moveTo(ItemState.Box) }
+        repository.change(item.id) { it.moveTo(ItemState.Started).moveTo(ItemState.Designing) }
+
+        for (old in listOf(start, back)) {
+            val current = repository.undo(old).after
+            assertEquals(ItemState.Designing, current.state)
+            assertEquals(true, current.wasStarted)
+        }
+    }
+
+    @Test
+    fun `中身が変わらなければ、updatedAt も進まない`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
+        now = T0.plusSeconds(1)
+
+        repository.change(item.id) { it.copy(note = it.note) }
+
+        assertEquals(item, dao.findById(item.id))
+    }
+
+    @Test
     fun `端末の時計が戻っても、updatedAt は必ず進む`() = runBlocking {
-        val item = repository.add(ItemSource.Manual, "題")
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
         now = T0.minusSeconds(60)
 
         val first = repository.change(item.id) { it.copy(note = "1") }.after
