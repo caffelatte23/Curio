@@ -21,6 +21,8 @@ PRIVATE_TEXT = {
     "非公開の文書へのリンク": re.compile(r"claude\.ai/(code/)?artifact/\w+"),
 }
 COMMIT = re.compile(r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S.*")
+BRANCH = re.compile(r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9][a-z0-9.-]*")
+TASK = re.compile(r"v\d+\.\d+-[a-z]\d+-\d+(?!\d)", re.I)
 # これより短い行は、言い回しがたまたま同じになりうるので重複とみなさない
 MIN_DUPLICATE = 25
 
@@ -124,6 +126,18 @@ def check_commits(revisions):
             yield f"Conventional Commits の形ではない: {subject}"
 
 
+def check_pull_request(branch, title):
+    """ブランチ名はコミットと同じ種類で始める。feat のPRは、計画のタスク1つだけを扱う。"""
+    if not BRANCH.fullmatch(branch):
+        yield f"ブランチ名が「種類/内容」の形ではない: {branch}"
+    if title.startswith("feat"):
+        tasks = [t.lower() for t in TASK.findall(title)]
+        if len(tasks) != 1:
+            yield f"feat のPRのタイトルには、計画のタスク番号を1つだけ付ける: {title}"
+        elif not branch.startswith(f"feat/{tasks[0]}-"):
+            yield f"ブランチ名とPRのタイトルで、タスクの番号が違う: {branch} / {title}"
+
+
 def main():
     # 引数は git log に渡す範囲。省くと最新のコミットだけを見る
     revisions = sys.argv[1:] or ["-1"]
@@ -137,6 +151,7 @@ def main():
         *check_plan(texts["docs/plan.md"]),
         *check_colors(files),
         *check_commits(revisions),
+        *(check_pull_request(branch, os.environ.get("PR_TITLE", "")) if (branch := os.environ.get("PR_BRANCH")) else []),
     ]
     print("\n".join(errors) or "check.py: 問題なし")
     return bool(errors)
