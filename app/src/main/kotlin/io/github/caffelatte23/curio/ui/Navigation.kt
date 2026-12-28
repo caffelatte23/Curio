@@ -13,6 +13,9 @@ data object BoxScreen : NavKey
 data object ProgressScreen : NavKey
 
 @Serializable
+data object ThemeScreen : NavKey
+
+@Serializable
 data class ItemDetailScreen(val id: String) : NavKey
 
 enum class Tab(val screen: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {

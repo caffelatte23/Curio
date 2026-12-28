@@ -11,6 +11,8 @@ import io.github.caffelatte23.curio.item.ItemRepository
 import io.github.caffelatte23.curio.item.ItemSource
 import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.item.moveTo
+import io.github.caffelatte23.curio.ui.theme.ThemeSetting
+import io.github.caffelatte23.curio.ui.theme.ThemeStore
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +27,7 @@ import kotlinx.coroutines.withContext
 data class Notice(@param:StringRes val text: Int, val title: String, val undo: ItemChange? = null)
 
 /** 画面を離れても書き込みが止まらないよう、操作はすべてここから行う。null の一覧は読み込み中。 */
-class CurioViewModel(private val repository: ItemRepository) : ViewModel() {
+class CurioViewModel(private val repository: ItemRepository, private val themeStore: ThemeStore) : ViewModel() {
     val box = repository.observe(ItemState.Box).asState()
 
     /** 着手から形になったまで。別々に読むと、移した瞬間に同じ案が両方へ出るので、まとめて読む。 */
@@ -38,6 +40,12 @@ class CurioViewModel(private val repository: ItemRepository) : ViewModel() {
 
     private val noticeChannel = Channel<Notice>(Channel.CONFLATED)
     val notices: Flow<Notice> = noticeChannel.receiveAsFlow()
+
+    val theme: Flow<ThemeSetting> = themeStore.setting
+
+    fun saveTheme(setting: ThemeSetting) {
+        write { themeStore.save(setting) }
+    }
 
     fun item(id: String): Flow<ItemEntity?> = repository.observe(id)
 
