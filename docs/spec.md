@@ -158,10 +158,10 @@ seq が after より大きい行を、seq の小さい順に返します。
 @Entity(tableName = "item")
 data class ItemEntity(
     @PrimaryKey val id: String,
-    val source: String, val title: String, val line: String, val note: String,
-    val field: String?, val size: String?, val details: String?,
-    val state: String, val wasStarted: Boolean, val duoProjectId: String?,
-    val createdAt: String, val updatedAt: String,
+    val source: ItemSource, val title: String, val line: String, val note: String,
+    val field: String?, val size: ItemSize?, val details: String?,
+    val state: ItemState, val wasStarted: Boolean, val duoProjectId: String?,
+    val createdAt: Instant, val updatedAt: Instant,
     val seq: Long?,            // まだサーバーに届いていない行は null
 )
 
@@ -173,6 +173,8 @@ data class OutboxEntity(
     val createdAt: String,
 )
 ```
+
+列挙は2章のSQLと同じ値で、日時はミリ秒を必ず3桁にしたUTCのISO 8601で保存します。桁をそろえるのは、文字列の順と時刻の順を同じにするためです。
 
 | 画面 | 読むもの |
 | --- | --- |
