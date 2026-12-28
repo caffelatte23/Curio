@@ -17,7 +17,7 @@ import androidx.core.view.WindowCompat
 
 private val LocalCurioColors = staticCompositionLocalOf { NightColors }
 
-/** 色の直書きを置いてよいのは、このパッケージだけ。 */
+/** 色と大きさの直書きを置いてよいのは、このパッケージだけ。 */
 object CurioTheme {
     val colors: CurioColors
         @Composable get() = LocalCurioColors.current
@@ -34,7 +34,7 @@ fun CurioTheme(colors: CurioColors = NightColors, content: @Composable () -> Uni
             isAppearanceLightNavigationBars = colors.isLight
         }
     }
-    MaterialTheme(colorScheme = colors.toMaterial()) {
+    MaterialTheme(colorScheme = colors.toMaterial(), shapes = CurioShapes, typography = CurioTypography) {
         CompositionLocalProvider(
             LocalCurioColors provides colors,
             LocalContentColor provides colors.ink,
