@@ -1,5 +1,6 @@
 package io.github.caffelatte23.curio.ui
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.caffelatte23.curio.R
@@ -35,16 +38,17 @@ fun ProgressList(
     now: Instant,
     onItemClick: (ItemEntity) -> Unit,
     onReturnToBox: (ItemEntity) -> Unit,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     if (items == null) return
     if (items.isEmpty()) {
-        EmptyMessage(stringResource(R.string.progress_empty), modifier)
+        EmptyMessage(stringResource(R.string.progress_empty), modifier.padding(contentPadding))
         return
     }
     val (inProgress, done) = items.partition { it.state.isInProgress }
     var doneOpen by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(modifier.fillMaxSize()) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = contentPadding) {
         items(inProgress.filter { it.isStale(now) }, key = { "stale-${it.id}" }) { item ->
             StaleCard(item, now, onReturnToBox = { onReturnToBox(item) })
         }
@@ -58,6 +62,7 @@ fun ProgressList(
             item(key = ItemState.Done.name) {
                 ListItem(
                     onClick = { doneOpen = !doneOpen },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     trailingContent = {
                         Icon(
                             painterResource(R.drawable.ic_expand),

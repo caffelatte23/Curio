@@ -20,16 +20,22 @@ import io.github.caffelatte23.curio.ui.theme.Spacing
 
 /** 箱の一覧。[items] が null のあいだは読み込み中。 */
 @Composable
-fun BoxList(items: List<ItemEntity>?, onItemClick: (ItemEntity) -> Unit, modifier: Modifier = Modifier) {
+fun BoxList(
+    items: List<ItemEntity>?,
+    onItemClick: (ItemEntity) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
     if (items == null) return
     if (items.isEmpty()) {
-        EmptyMessage(stringResource(R.string.box_empty), modifier)
+        EmptyMessage(stringResource(R.string.box_empty), modifier.padding(contentPadding))
         return
     }
     val listState = rememberLazyListState()
     ShowNewFirstItem(listState, items.first().id)
     // 右下のボタンが最後の行に重ならないよう、下を空ける
-    LazyColumn(modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = Spacing.BelowFab)) {
+    val bottom = contentPadding.calculateBottomPadding() + Spacing.BelowFab
+    LazyColumn(modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = bottom)) {
         items(items, key = { it.id }) { item ->
             ItemRow(
                 item = item,

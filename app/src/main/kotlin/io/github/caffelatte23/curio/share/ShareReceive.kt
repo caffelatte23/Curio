@@ -25,6 +25,8 @@ import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemDraft
 import io.github.caffelatte23.curio.ui.DraftForm
 import io.github.caffelatte23.curio.ui.DraftSaver
+import io.github.caffelatte23.curio.ui.clearTopBar
+import io.github.caffelatte23.curio.ui.theme.Backdrop
 import io.github.caffelatte23.curio.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,8 +35,9 @@ fun ShareReceive(initial: ItemDraft, onAdd: (ItemDraft) -> Unit, onCancel: () ->
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(initial) }
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.add_to_box)) }) },
+        topBar = { TopAppBar({ Text(stringResource(R.string.add_to_box)) }, colors = clearTopBar()) },
     ) { padding ->
+        Backdrop()
         Column(
             Modifier.padding(
                 padding,
