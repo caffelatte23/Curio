@@ -25,6 +25,11 @@
     <string name="item_note">メモ</string>
     <string name="item_field">分野</string>
     <string name="item_size">大きさ</string>
+    <string name="write_here">ここに書く</string>
+    <string name="state_now">状態：%1$s</string>
+    <string name="not_started">まだ着手していません</string>
+    <string name="stopped_return_to_box">止まったので箱に戻す</string>
+    <string name="done_message">形になりました</string>
     <string name="add_to_box">箱に入れる</string>
     <string name="quick_add_title_hint">例：冷蔵庫の中身を写真で残す</string>
     <string name="quick_add_line_hint">どんなものか、なぜ作りたいか</string>

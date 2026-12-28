@@ -40,12 +40,15 @@ val ItemSize.label: Int
         ItemSize.Month -> R.string.size_month
     }
 
+@Composable
+fun fieldAndSize(item: ItemEntity): List<String> =
+    listOfNotNull(item.field, item.size?.let { stringResource(it.label) })
+
 /** 出どころ・分野・大きさ・入れた日。ない項目は飛ばす。 */
 @Composable
-fun itemMeta(item: ItemEntity): String = listOfNotNull(
+fun itemMeta(item: ItemEntity): String = listOf(
     stringResource(item.source.label),
-    item.field,
-    item.size?.let { stringResource(it.label) },
+    *fieldAndSize(item).toTypedArray(),
     shortDate(item.createdAt),
 ).joinToString(stringResource(R.string.separator))
 
