@@ -131,12 +131,16 @@ def check_commits(revisions):
 
 def check_trailers(revisions):
     """コミットに、作ったエージェントやセッションの情報を残さない。マージのときにGitHubが作るコミットは除く。"""
-    bodies = subprocess.run(
-        ["git", "log", "--no-merges", "--perl-regexp", "--committer=^(?!GitHub <)", "--format=%h %B", *revisions],
+    # git log の側で絞ると、-1 が「絞った中の最新」になり、過去のコミットまでさかのぼってしまう
+    log = subprocess.run(
+        ["git", "log", "--no-merges", "-z", "--format=%cn%n%B", *revisions],
         cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout
-    for line in TRAILER.findall(bodies):
-        yield f"コミットに入れない行がある: {line}"
+    for commit in log.split("\0"):
+        committer, _, body = commit.partition("\n")
+        if committer != "GitHub":
+            for line in TRAILER.findall(body):
+                yield f"コミットに入れない行がある: {line}"
 
 
 def check_pull_request(branch, title):
