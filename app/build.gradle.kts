@@ -63,5 +63,7 @@ dependencies {
 
 // テストが設計の図と表を読むので、文書が変わったらテストし直す
 tasks.withType<Test>().configureEach {
-    inputs.files(rootProject.files("docs/design.md", "docs/spec.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(
+        rootProject.files("docs/design.md", "docs/spec.md", "docs/screens/ThemeTokens.dc.html"),
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -45,8 +45,8 @@ jobs:
             [ "$EVENT" = push ] || ! git diff --quiet HEAD^1 HEAD -- "$@"
           }
           if changed .github; then echo workflows=true; fi >> "$GITHUB_OUTPUT"
-          # design.md と spec.md は、アプリのテストが図と表を読む
-          if changed . ':!docs' ':!scripts' ':!server' ':!*.md' || changed docs/design.md docs/spec.md; then echo app=true; fi >> "$GITHUB_OUTPUT"
+          # この3つは、アプリのテストが図と表と色を読む
+          if changed . ':!docs' ':!scripts' ':!server' ':!*.md' || changed docs/design.md docs/spec.md docs/screens/ThemeTokens.dc.html; then echo app=true; fi >> "$GITHUB_OUTPUT"
 
       - name: ワークフローの検査
         if: steps.changed.outputs.workflows

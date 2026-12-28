@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Curio" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Curio" parent="android:Theme.Material.NoActionBar">
+        <!-- 起動の一瞬に見える色。標準のテーマの背景とそろえる -->
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
 </resources>
