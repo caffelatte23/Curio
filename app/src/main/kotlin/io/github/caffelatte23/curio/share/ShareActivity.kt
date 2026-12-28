@@ -25,7 +25,7 @@ class ShareActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val initial = sharedDraft(
+        val shared = SharedText(
             subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
             // 装飾つきの文も届くので、String ではなく CharSequence で受ける
             text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
@@ -39,7 +39,7 @@ class ShareActivity : ComponentActivity() {
                 }
             }
             CurioTheme {
-                ShareReceive(initial, onAdd = viewModel::save, onCancel = ::finish)
+                ShareReceive(shared, onAdd = viewModel::save, onCancel = ::finish)
             }
         }
     }
