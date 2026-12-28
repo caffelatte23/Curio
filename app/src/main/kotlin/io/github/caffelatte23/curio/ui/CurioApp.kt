@@ -53,7 +53,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         }
                     },
                 ) { padding ->
-                    BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, Modifier.padding(padding))
+                    BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, padding)
                 }
             }
             entry<ProgressScreen> {
@@ -64,7 +64,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         now = rememberNow(),
                         onItemClick = { backStack.open(ItemDetailScreen(it.id)) },
                         onReturnToBox = { viewModel.move(it, ItemState.Box) },
-                        modifier = Modifier.padding(padding),
+                        contentPadding = padding,
                     )
                 }
             }
