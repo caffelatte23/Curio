@@ -105,14 +105,16 @@ def check_plan(text):
             yield f"docs/plan.md: 担当のタグが1つではない: {task}"
 
 
-def check_colors(files):
-    """色の直書きはテーマのパッケージだけに置く。"""
+def check_styles(files):
+    """色と大きさの直書きはテーマのパッケージだけに置く。"""
     for path in files:
         if not path.startswith("app/src/main/") or not path.endswith(".kt") or path.startswith(THEME):
             continue
         for n, line in enumerate((ROOT / path).read_text().splitlines(), 1):
             if re.search(r"\bColor(\(|\.(?!Unspecified|Transparent)[A-Z])", line):
                 yield f"{path}:{n}: 色はテーマに置く: {line.strip()}"
+            if re.search(r"\d\.(dp|sp|em)\b", line):
+                yield f"{path}:{n}: 大きさはテーマに置く: {line.strip()}"
 
 
 def check_commits(revisions):
@@ -149,7 +151,7 @@ def main():
         *check_index(files, texts),
         *check_duplicates(texts),
         *check_plan(texts["docs/plan.md"]),
-        *check_colors(files),
+        *check_styles(files),
         *check_commits(revisions),
         *(check_pull_request(branch, os.environ.get("PR_TITLE", "")) if (branch := os.environ.get("PR_BRANCH")) else []),
     ]

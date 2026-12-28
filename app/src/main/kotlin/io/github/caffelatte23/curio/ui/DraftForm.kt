@@ -11,10 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemDraft
 import io.github.caffelatte23.curio.item.ItemSize
+import io.github.caffelatte23.curio.ui.theme.Spacing
 
 /** ひとこと追加と共有で受け取るで使う入力欄。 */
 @Composable
@@ -25,7 +25,7 @@ fun DraftForm(
     titleModifier: Modifier = Modifier,
     showField: Boolean = true,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         OutlinedTextField(
             value = draft.title,
             onValueChange = { onDraftChange(draft.copy(title = it)) },
@@ -72,7 +72,7 @@ private fun <T : Any> Choice(
 ) {
     Column(modifier) {
         Text(label)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             options.forEach { option ->
                 FilterChip(
                     selected = option == selected,

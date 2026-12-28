@@ -19,11 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemState
+import io.github.caffelatte23.curio.ui.theme.Spacing
 
 /** 案の詳細。書いた文は、画面を離れるときに [onEdit] で保存する。 */
 @Composable
@@ -46,8 +46,8 @@ fun ItemDetail(
     }
 
     Column(
-        modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier.imePadding().verticalScroll(rememberScrollState()).padding(Spacing.Large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         Text(listOf(stringResource(item.state.label), itemMeta(item)).joinToString(stringResource(R.string.separator)))
         Field(title, { title = it }, stringResource(R.string.item_title))

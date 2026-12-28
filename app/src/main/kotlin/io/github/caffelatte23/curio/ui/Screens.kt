@@ -22,9 +22,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
+import io.github.caffelatte23.curio.ui.theme.Spacing
 
 /** 下にタブのある画面の枠。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,7 +105,7 @@ fun ItemRow(
 
 @Composable
 fun EmptyMessage(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxSize().padding(Spacing.Huge), contentAlignment = Alignment.Center) {
         Text(text, textAlign = TextAlign.Center)
     }
 }

@@ -20,9 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemDraft
+import io.github.caffelatte23.curio.ui.theme.Spacing
 
 @Composable
 fun QuickAdd(onAdd: (ItemDraft) -> Unit, modifier: Modifier = Modifier) {
@@ -30,8 +30,8 @@ fun QuickAdd(onAdd: (ItemDraft) -> Unit, modifier: Modifier = Modifier) {
     val titleFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { titleFocus.requestFocus() }
     Column(
-        modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier.imePadding().verticalScroll(rememberScrollState()).padding(Spacing.Large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         DraftForm(draft, onDraftChange = { draft = it }, titleModifier = Modifier.focusRequester(titleFocus))
         Button(onClick = { onAdd(draft) }, modifier = Modifier.fillMaxWidth(), enabled = draft.isValid) {

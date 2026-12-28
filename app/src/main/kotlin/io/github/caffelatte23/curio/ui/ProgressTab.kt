@@ -20,12 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.item.idleDays
 import io.github.caffelatte23.curio.item.isStale
+import io.github.caffelatte23.curio.ui.theme.Spacing
 import java.time.Instant
 
 /** 進行中を状態ごとに並べる。[items] が null のあいだは読み込み中。 */
@@ -82,19 +82,19 @@ fun ProgressList(
 private fun GroupTitle(state: ItemState, count: Int, modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.group_count, stringResource(state.label), count),
-        modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+        modifier.padding(start = Spacing.Large, top = Spacing.Large, end = Spacing.Large),
         style = MaterialTheme.typography.titleSmall,
     )
 }
 
 @Composable
 private fun StaleCard(item: ItemEntity, now: Instant, onReturnToBox: () -> Unit, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+    Card(modifier.fillMaxWidth().padding(horizontal = Spacing.Large, vertical = Spacing.Tiny)) {
         Text(
             stringResource(R.string.stale, item.title, item.idleDays(now)),
-            Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+            Modifier.padding(start = Spacing.Large, top = Spacing.Medium, end = Spacing.Large),
         )
-        TextButton(onClick = onReturnToBox, modifier = Modifier.padding(horizontal = 4.dp)) {
+        TextButton(onClick = onReturnToBox, modifier = Modifier.padding(horizontal = Spacing.Tiny)) {
             Text(stringResource(R.string.return_to_box))
         }
     }

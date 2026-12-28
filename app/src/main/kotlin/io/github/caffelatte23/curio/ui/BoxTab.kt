@@ -14,9 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
+import io.github.caffelatte23.curio.ui.theme.Spacing
 
 /** 箱の一覧。[items] が null のあいだは読み込み中。 */
 @Composable
@@ -29,14 +29,14 @@ fun BoxList(items: List<ItemEntity>?, onItemClick: (ItemEntity) -> Unit, modifie
     val listState = rememberLazyListState()
     ShowNewFirstItem(listState, items.first().id)
     // 右下のボタンが最後の行に重ならないよう、下を空ける
-    LazyColumn(modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = 88.dp)) {
+    LazyColumn(modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = Spacing.BelowFab)) {
         items(items, key = { it.id }) { item ->
             ItemRow(
                 item = item,
                 supporting = itemMeta(item),
                 onClick = { onItemClick(item) },
                 trailing = if (item.wasStarted) {
-                    { Text(stringResource(R.string.was_started), Modifier.padding(start = 8.dp)) }
+                    { Text(stringResource(R.string.was_started), Modifier.padding(start = Spacing.Small)) }
                 } else {
                     null
                 },
