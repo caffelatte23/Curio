@@ -41,6 +41,14 @@ object Sizes {
     val TileHeight = 56.dp
     val TileIcon = 18.dp
 
+    /** きせかえの見本と、選んだ印。 */
+    val SampleHeight = 64.dp
+    val SampleCoverWidth = 38.dp
+    val SampleCoverHeight = 50.dp
+    val SampleDot = 14.dp
+    val Check = 22.dp
+    val CheckIcon = 14.dp
+
     /** 案の詳細の表紙。 */
     val CoverHeight = 128.dp
     val CoverIcon = 70.dp

@@ -13,14 +13,15 @@ import io.github.caffelatte23.curio.ui.theme.CurioTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: CurioViewModel by viewModels {
-        viewModelFactory { initializer { CurioViewModel((application as CurioApplication).repository) } }
+        val app = application as CurioApplication
+        viewModelFactory { initializer { CurioViewModel(app.repository, app.themeStore) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CurioTheme {
+            CurioTheme((application as CurioApplication).themeStore) {
                 CurioApp(viewModel)
             }
         }

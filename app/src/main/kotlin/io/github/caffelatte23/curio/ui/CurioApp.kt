@@ -3,6 +3,8 @@ package io.github.caffelatte23.curio.ui
 import android.content.res.Resources
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -14,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +25,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemState
+import io.github.caffelatte23.curio.ui.theme.CurioTheme
 import java.time.Instant
 import kotlinx.coroutines.flow.collectLatest
 
@@ -44,6 +48,16 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     tab = Tab.Box,
                     onTabClick = backStack::switchTo,
                     snackbarHostState = snackbarHostState,
+                    actions = {
+                        // 設定の画面ができたら（v0.4）、そこへ移す
+                        IconButton(onClick = { backStack.open(ThemeScreen) }) {
+                            Icon(
+                                painterResource(R.drawable.ic_theme),
+                                stringResource(R.string.theme),
+                                tint = CurioTheme.colors.sub,
+                            )
+                        }
+                    },
                     floatingActionButton = {
                         QuickAdd(onAdd = viewModel::add)
                     },
@@ -61,6 +75,14 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         onReturnToBox = { viewModel.move(it, ItemState.Box) },
                         contentPadding = padding,
                     )
+                }
+            }
+            entry<ThemeScreen> { screen ->
+                val setting by viewModel.theme.collectAsStateWithLifecycle(null)
+                BackScaffold(stringResource(R.string.theme), {
+                    backStack.remove(screen)
+                }, snackbarHostState) { padding ->
+                    setting?.let { ThemePicker(it, viewModel::saveTheme, Modifier.padding(padding)) }
                 }
             }
             entry<ItemDetailScreen> { screen ->

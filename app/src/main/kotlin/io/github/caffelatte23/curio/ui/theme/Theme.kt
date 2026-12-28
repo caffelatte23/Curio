@@ -1,6 +1,7 @@
 package io.github.caffelatte23.curio.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -9,11 +10,13 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 private val LocalCurioColors = staticCompositionLocalOf { NightColors }
 
@@ -25,6 +28,20 @@ object CurioTheme {
 
 @Composable
 fun CurioTheme(colors: CurioColors = NightColors, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors.toMaterial(), shapes = CurioShapes, typography = CurioTypography) {
+        CompositionLocalProvider(
+            LocalCurioColors provides colors,
+            LocalContentColor provides colors.ink,
+            content = content,
+        )
+    }
+}
+
+/** アプリ全体を、選んだテーマにする。テーマを読み終えるまでは、別のテーマが一瞬見えないように何も出さない。 */
+@Composable
+fun CurioTheme(store: ThemeStore, content: @Composable () -> Unit) {
+    val setting by store.setting.collectAsStateWithLifecycle(null)
+    val colors = setting?.shown(isSystemInDarkTheme())?.colors ?: return
     val view = LocalView.current
     SideEffect {
         // 端末のダークモードではなく、テーマの明るさに時計や電池の色を合わせる
@@ -34,13 +51,7 @@ fun CurioTheme(colors: CurioColors = NightColors, content: @Composable () -> Uni
             isAppearanceLightNavigationBars = colors.isLight
         }
     }
-    MaterialTheme(colorScheme = colors.toMaterial(), shapes = CurioShapes, typography = CurioTypography) {
-        CompositionLocalProvider(
-            LocalCurioColors provides colors,
-            LocalContentColor provides colors.ink,
-            content = content,
-        )
-    }
+    CurioTheme(colors, content)
 }
 
 /** Material の部品が、そのまま置いてもテーマに合う色になるように割り当てる。 */

@@ -38,7 +38,7 @@ class ShareActivity : ComponentActivity() {
                     finish()
                 }
             }
-            CurioTheme {
+            CurioTheme((application as CurioApplication).themeStore) {
                 ShareReceive(shared, onAdd = viewModel::save, onCancel = ::finish)
             }
         }

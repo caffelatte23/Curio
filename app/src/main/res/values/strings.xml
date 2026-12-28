@@ -67,4 +67,20 @@
     <string name="notice_added">「%1$s」を箱に入れました</string>
     <string name="notice_returned">「%1$s」を箱に戻しました</string>
     <string name="notice_moved">「%1$s」を進めました</string>
+
+    <string name="theme">きせかえ</string>
+    <string name="theme_lead">選ぶとすぐにアプリ全体が切り替わります</string>
+    <string name="theme_note">採用は暖色、見送りは色なし。色の意味はどれも同じです</string>
+    <string name="theme_night">夜の美術館</string>
+    <string name="theme_night_description">深い紺に宝石色（標準）</string>
+    <string name="theme_dawn">朝の窓辺</string>
+    <string name="theme_dawn_description">すりガラスのように軽い</string>
+    <string name="theme_dusk">夕暮れ</string>
+    <string name="theme_dusk_description">紫の空に夕日の光</string>
+    <string name="theme_celadon">青磁</string>
+    <string name="theme_celadon_description">焼き物のつやと釉薬の色</string>
+    <string name="theme_sumi">墨と金</string>
+    <string name="theme_sumi_description">黒と金で引きしめる</string>
+    <string name="night_when_dark">暗い場所では夜の美術館にする</string>
+    <string name="night_when_dark_description">端末のダークモードに合わせます</string>
 </resources>
