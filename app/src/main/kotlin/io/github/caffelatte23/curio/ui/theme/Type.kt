@@ -9,26 +9,26 @@ import androidx.compose.ui.unit.sp
 private fun style(size: Int, weight: FontWeight, lineHeight: Double) =
     TextStyle(fontSize = size.sp, fontWeight = weight, lineHeight = lineHeight.em)
 
-/** 文字の大きさ・太さ・行送り。 */
+/** 文字の大きさ・太さ・行送り。実機では大きく見えるので、画面デザインの数字より一段小さくしている。 */
 internal val CurioTypography = Typography(
     // 案の詳細の題名
-    headlineSmall = style(23, FontWeight.Black, 1.4),
+    headlineSmall = style(20, FontWeight.Black, 1.4),
     // 画面の見出し
-    titleLarge = style(22, FontWeight.Black, 1.4),
+    titleLarge = style(20, FontWeight.Black, 1.4),
     // 大きいボタンと、表紙の題名
-    titleMedium = style(16, FontWeight.Black, 1.4),
+    titleMedium = style(15, FontWeight.Black, 1.4),
     // 節の見出し
-    titleSmall = style(13, FontWeight.Bold, 1.4),
+    titleSmall = style(12, FontWeight.Bold, 1.4),
     // 一覧の題名と入力欄
-    bodyLarge = style(15, FontWeight.Normal, 1.6),
+    bodyLarge = style(14, FontWeight.Normal, 1.4),
     // 本文
-    bodyMedium = style(14, FontWeight.Normal, 1.8),
+    bodyMedium = style(13, FontWeight.Normal, 1.7),
     // 補足
-    bodySmall = style(12, FontWeight.Normal, 1.6),
+    bodySmall = style(11, FontWeight.Normal, 1.4),
     // 小さいボタン
-    labelLarge = style(13, FontWeight.Bold, 1.4),
+    labelLarge = style(12, FontWeight.Bold, 1.4),
     // タブ
-    labelMedium = style(12, FontWeight.Normal, 1.4),
+    labelMedium = style(11, FontWeight.Normal, 1.4),
     // 印
-    labelSmall = style(11, FontWeight.Bold, 1.4),
+    labelSmall = style(10, FontWeight.Bold, 1.4),
 )

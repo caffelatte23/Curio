@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemSource
@@ -81,8 +82,21 @@ private fun BoxCard(item: ItemEntity, onClick: () -> Unit) {
     ) {
         SourceTile(item)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Tiny)) {
-            Text(item.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-            Text(itemMeta(item), color = colors.muted, style = MaterialTheme.typography.bodySmall)
+            // 全文は詳細で読める。長い題名で一覧が間延びしないようにする
+            Text(
+                item.title,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                itemMeta(item),
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         if (item.wasStarted) {
             Text(
