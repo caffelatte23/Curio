@@ -43,13 +43,39 @@ class ItemRepositoryTest {
         val item = repository.add(ItemSource.Manual, "題")
 
         now = T0.plusSeconds(1)
-        val before = repository.change(item.id) { it.moveTo(ItemState.Started) }
-        assertEquals(item, before)
+        val change = repository.change(item.id) { it.moveTo(ItemState.Started) }
+        assertEquals(item, change.before)
         assertEquals(item.copy(state = ItemState.Started, updatedAt = now), dao.findById(item.id))
 
         now = T0.plusSeconds(2)
-        repository.undo(before)
+        repository.undo(change)
         assertEquals(item.copy(updatedAt = now), dao.findById(item.id))
+    }
+
+    @Test
+    fun `取り消しても、あとから変わったほかの項目は残る`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, "題")
+        val change = repository.change(item.id) { it.moveTo(ItemState.Started) }
+        repository.change(item.id) { it.copy(note = "メモ") }
+        dao.update(dao.findById(item.id)!!.copy(seq = 42))
+
+        val undone = repository.undo(change).after
+
+        assertEquals(ItemState.Box, undone.state)
+        assertEquals("メモ", undone.note)
+        assertEquals(42L, undone.seq)
+    }
+
+    @Test
+    fun `端末の時計が戻っても、updatedAt は必ず進む`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, "題")
+        now = T0.minusSeconds(60)
+
+        val first = repository.change(item.id) { it.copy(note = "1") }.after
+        val second = repository.change(item.id) { it.copy(note = "2") }.after
+
+        assertEquals(T0.plusMillis(1), first.updatedAt)
+        assertEquals(T0.plusMillis(2), second.updatedAt)
     }
 }
 

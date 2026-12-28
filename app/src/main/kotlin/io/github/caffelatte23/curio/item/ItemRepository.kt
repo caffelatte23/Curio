@@ -29,17 +29,14 @@ class ItemRepository(private val dao: ItemDao, private val clock: Clock = Clock.
         return item
     }
 
-    /** 案を変え、[undo] に渡せるように変える前の値を返す。 */
-    suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemEntity {
-        val before = checkNotNull(dao.findById(id)) { "案がない: $id" }
-        dao.update(transform(before).copy(updatedAt = now()))
-        return before
+    /** 案を変える。戻り値を [undo] に渡すと取り消せる。 */
+    suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemChange = dao.change(id) { before ->
+        // サーバーは updatedAt が新しい変更だけを受け取る。端末の時計が戻っても、必ず前の値より進める
+        transform(before).copy(updatedAt = maxOf(now(), before.updatedAt.plusMillis(1)))
     }
 
-    /** 直前の変更を取り消す。元の値に戻すのも1つの変更なので、updatedAt は進める。 */
-    suspend fun undo(before: ItemEntity) {
-        change(before.id) { before }
-    }
+    /** [change] が変えた項目だけを元に戻す。あとから変わったほかの項目は残す。 */
+    suspend fun undo(change: ItemChange): ItemChange = change(change.before.id, change::revert)
 
     private fun now() = clock.instant().truncatedTo(ChronoUnit.MILLIS)
 }

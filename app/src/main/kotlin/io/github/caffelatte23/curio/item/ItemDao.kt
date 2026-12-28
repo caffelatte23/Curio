@@ -3,6 +3,7 @@ package io.github.caffelatte23.curio.item
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -23,4 +24,13 @@ interface ItemDao {
 
     @Update
     suspend fun update(item: ItemEntity)
+
+    /** 読んで書くまでを1つのトランザクションにし、同時の変更で片方が消えないようにする。 */
+    @Transaction
+    suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemChange {
+        val before = checkNotNull(findById(id)) { "案がない: $id" }
+        val after = transform(before)
+        update(after)
+        return ItemChange(before, after)
+    }
 }
