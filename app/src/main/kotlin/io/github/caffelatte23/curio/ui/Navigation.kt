@@ -15,6 +15,9 @@ data object ProgressScreen : NavKey
 @Serializable
 data object QuickAddScreen : NavKey
 
+@Serializable
+data class ItemDetailScreen(val id: String) : NavKey
+
 enum class Tab(val screen: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Box(BoxScreen, R.string.tab_box, R.drawable.ic_box),
     Progress(ProgressScreen, R.string.tab_progress, R.drawable.ic_progress),
@@ -28,4 +31,9 @@ fun MutableList<NavKey>.switchTo(tab: Tab) {
     if (currentTab() == tab) return
     while (size > 1) removeAt(lastIndex)
     if (tab != Tab.Box) add(tab.screen)
+}
+
+/** 画面を上に開く。2度押しで同じ画面が重ならないようにする。 */
+fun MutableList<NavKey>.open(screen: NavKey) {
+    if (lastOrNull() != screen) add(screen)
 }

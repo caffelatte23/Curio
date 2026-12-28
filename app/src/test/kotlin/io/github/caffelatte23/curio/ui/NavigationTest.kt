@@ -1,12 +1,6 @@
-package io.github.caffelatte23.curio
+package io.github.caffelatte23.curio.ui
 
 import androidx.navigation3.runtime.NavKey
-import io.github.caffelatte23.curio.ui.BoxScreen
-import io.github.caffelatte23.curio.ui.ProgressScreen
-import io.github.caffelatte23.curio.ui.QuickAddScreen
-import io.github.caffelatte23.curio.ui.Tab
-import io.github.caffelatte23.curio.ui.currentTab
-import io.github.caffelatte23.curio.ui.switchTo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

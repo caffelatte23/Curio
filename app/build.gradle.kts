@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.core.ktx)
     implementation(libs.datastore.preferences)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.room.runtime)
@@ -57,4 +59,9 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+}
+
+// テストが設計の図と表を読むので、文書が変わったらテストし直す
+tasks.withType<Test>().configureEach {
+    inputs.files(rootProject.files("docs/design.md", "docs/spec.md")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
