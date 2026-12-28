@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -31,6 +32,21 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
+    val onboarded by viewModel.onboarded.collectAsStateWithLifecycle(null)
+    var justStarted by rememberSaveable { mutableStateOf(false) }
+    if (onboarded != true) {
+        // null は読み込み中。案内が一瞬見えないように、読み終えるまでは何も出さない
+        if (onboarded == false) {
+            Onboarding(
+                onStart = {
+                    justStarted = true
+                    viewModel.finishOnboarding()
+                },
+                modifier = modifier,
+            )
+        }
+        return
+    }
     val backStack = rememberNavBackStack(BoxScreen)
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -59,7 +75,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         }
                     },
                     floatingActionButton = {
-                        QuickAdd(onAdd = viewModel::add)
+                        QuickAdd(onAdd = viewModel::add, openAtFirst = justStarted)
                     },
                 ) { padding ->
                     BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, padding)

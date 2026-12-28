@@ -24,8 +24,8 @@ import io.github.caffelatte23.curio.ui.theme.CurioTheme
 
 /** 右下のボタンと、そこから開くひとこと追加。 */
 @Composable
-fun QuickAdd(onAdd: (ItemDraft) -> Unit, modifier: Modifier = Modifier) {
-    var open by rememberSaveable { mutableStateOf(false) }
+fun QuickAdd(onAdd: (ItemDraft) -> Unit, modifier: Modifier = Modifier, openAtFirst: Boolean = false) {
+    var open by rememberSaveable { mutableStateOf(openAtFirst) }
     // うっかり閉じても書きかけが消えないよう、開閉の外で持つ
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(ItemDraft()) }
     QuickAddButton(onClick = { open = true }, modifier = modifier)

@@ -27,7 +27,11 @@ import kotlinx.coroutines.withContext
 data class Notice(@param:StringRes val text: Int, val title: String, val undo: ItemChange? = null)
 
 /** 画面を離れても書き込みが止まらないよう、操作はすべてここから行う。null の一覧は読み込み中。 */
-class CurioViewModel(private val repository: ItemRepository, private val themeStore: ThemeStore) : ViewModel() {
+class CurioViewModel(
+    private val repository: ItemRepository,
+    private val themeStore: ThemeStore,
+    private val onboardingStore: OnboardingStore,
+) : ViewModel() {
     val box = repository.observe(ItemState.Box).asState()
 
     /** 着手から形になったまで。別々に読むと、移した瞬間に同じ案が両方へ出るので、まとめて読む。 */
@@ -40,6 +44,12 @@ class CurioViewModel(private val repository: ItemRepository, private val themeSt
 
     private val noticeChannel = Channel<Notice>(Channel.CONFLATED)
     val notices: Flow<Notice> = noticeChannel.receiveAsFlow()
+
+    val onboarded: Flow<Boolean> = onboardingStore.finished
+
+    fun finishOnboarding() {
+        write { onboardingStore.finish() }
+    }
 
     val theme: Flow<ThemeSetting> = themeStore.setting
 

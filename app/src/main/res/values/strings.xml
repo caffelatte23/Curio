@@ -83,4 +83,12 @@
     <string name="theme_sumi_description">黒と金で引きしめる</string>
     <string name="night_when_dark">暗い場所では夜の美術館にする</string>
     <string name="night_when_dark_description">端末のダークモードに合わせます</string>
+
+    <string name="onboarding_title">思いついた案も、\nClaudeの案も、ひとつの箱に</string>
+    <string name="onboarding_lead">箱から選んで着手すると、形になるまでを「進行中」で見届けられます。</string>
+    <string name="onboarding_manual">ひとことで入れる</string>
+    <string name="onboarding_manual_description">題名と一言だけ</string>
+    <string name="onboarding_share">共有で送る</string>
+    <string name="onboarding_share_description">Futabaなどから</string>
+    <string name="onboarding_start">つながずに、自分の案から始める</string>
 </resources>
