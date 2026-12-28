@@ -63,6 +63,7 @@ jobs:
         if: steps.changed.outputs.app
         with:
           cache-provider: basic
+          cache-read-only: ${{ github.event_name != 'push' }}
 
       # シークレットがなければ、実行ごとに変わる既定の鍵で署名する
       - name: 署名の鍵を置く
