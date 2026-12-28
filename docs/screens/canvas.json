@@ -1,0 +1,136 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T03:45:00Z"
+ },
+ "title": "Curio 画面デザイン",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Box.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "箱（採用・見送り・絞り込みが動きます）",
+   "is_interactive": true
+  },
+  "ItemDetailIncoming.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "届いた案の詳細（採用・見送りが動きます）",
+   "is_interactive": true
+  },
+  "ItemDetail.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "箱の案の詳細（着手・状態を進められます）",
+   "is_interactive": true
+  },
+  "QuickAdd.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "ひとこと追加",
+   "is_interactive": true
+  },
+  "ShareReceive.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "共有で受け取る",
+   "is_interactive": true
+  },
+  "Progress.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "進行中（形になったを開けます）",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 0,
+   "y": 1260,
+   "w": 390,
+   "h": 844,
+   "title": "初回起動"
+  },
+  "Settings.dc.html": {
+   "x": 470,
+   "y": 1260,
+   "w": 390,
+   "h": 844,
+   "title": "設定（通知のスイッチが動きます）",
+   "is_interactive": true
+  },
+  "Notification.dc.html": {
+   "x": 940,
+   "y": 1260,
+   "w": 390,
+   "h": 844,
+   "title": "届いた案の通知"
+  },
+  "ThemePicker.dc.html": {
+   "x": 0,
+   "y": 2520,
+   "w": 390,
+   "h": 844,
+   "title": "きせかえ（5テーマ・動きます）",
+   "is_interactive": true
+  },
+  "ThemeTokens.dc.html": {
+   "x": 470,
+   "y": 2520,
+   "w": 1380,
+   "h": 844,
+   "title": "テーマごとの色と書体"
+  }
+ },
+ "order": [
+  "Box.dc.html",
+  "ItemDetailIncoming.dc.html",
+  "ItemDetail.dc.html",
+  "QuickAdd.dc.html",
+  "ShareReceive.dc.html",
+  "Progress.dc.html",
+  "Onboarding.dc.html",
+  "Settings.dc.html",
+  "Notification.dc.html",
+  "ThemePicker.dc.html",
+  "ThemeTokens.dc.html"
+ ],
+ "notes": {
+  "r1": {
+   "x": 0,
+   "y": -300,
+   "text": "1. 箱：届いた案を選んで、ためて、見届ける",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "r2": {
+   "x": 0,
+   "y": 960,
+   "text": "2. はじめて・設定・知らせ",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "r3": {
+   "x": 0,
+   "y": 2220,
+   "text": "3. きせかえ（5テーマ）",
+   "kind": "title1",
+   "maxW": 1850
+  }
+ },
+ "designSystems": []
+}

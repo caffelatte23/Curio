@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Curio</string>
+    <string name="tab_box">箱</string>
+    <string name="tab_progress">進行中</string>
+    <string name="quick_add">ひとこと追加</string>
+    <string name="back">戻る</string>
+    <string name="box_empty">箱はまだ空です</string>
+    <string name="progress_empty">進行中の案はありません</string>
+</resources>

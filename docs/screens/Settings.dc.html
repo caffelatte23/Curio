@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>設定</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3F1EC}a:hover{color:#FFFFFF}
+input::placeholder,textarea::placeholder{color:#8E8A84}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(120% 60% at 15% -5%, rgba(96,118,255,0.20) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 105% 45%, rgba(214,148,82,0.12) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C0E16 0%, #07080D 100%); font-family: 'Noto Sans JP', sans-serif; color: #F3F1EC; display: flex; flex-direction: column">
+<div style="height: 60px; flex: none; padding: 0 12px; display: flex; align-items: center; gap: 6px">
+<a href="Box.dc.html" aria-label="戻る" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C9C5BD"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; font-size: 20px; font-weight: 900">設定</h1>
+</div>
+<div style="flex: 1; overflow: auto; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 22px">
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 4px; font-size: 13px; font-weight: 700; color: #A9A59E">Curioサーバー</h2>
+<div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow: hidden">
+<div style="min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.07)">
+<span style="font-size: 15px">つながり</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9FD8B8"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #6FCF97; box-shadow: 0 0 8px rgba(111,207,151,0.7)"></span>つながっています</span>
+</div>
+<a href="Onboarding.dc.html" style="min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.07)">
+<span style="font-size: 15px">サーバーのURL</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #C9C5BD">設定済み<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8A84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+</a>
+<a href="Onboarding.dc.html" style="min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none">
+<span style="font-size: 15px">トークン</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #C9C5BD">貼り直す<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8A84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+</a>
+</div>
+<p style="margin: 0 4px; font-size: 12px; line-height: 1.6; color: #8E8A84">最後に同期したのは5分前です。Claudeが入れた案は、ここから届きます。</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 4px; font-size: 13px; font-weight: 700; color: #A9A59E">通知</h2>
+<div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow: hidden">
+<div style="min-height: 64px; padding: 10px 16px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span id="notify-label" style="font-size: 15px">届いた案を知らせる</span><span style="font-size: 12px; color: #A9A59E">Claudeから新しい案が入ったとき</span></span>
+<button role="switch" aria-checked="{{notifyStr}}" aria-labelledby="notify-label" onClick="{{toggleNotify}}" style="flex: none; width: 52px; height: 32px; padding: 0; border-radius: 999px; border: none; background: {{switchBg}}; box-shadow: {{switchShadow}}; position: relative; cursor: pointer">
+<span aria-hidden="true" style="position: absolute; top: 3px; left: {{knobLeft}}; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: left 160ms ease"></span>
+</button>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 4px; font-size: 13px; font-weight: 700; color: #A9A59E">見た目</h2>
+<div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow: hidden">
+<a href="ThemePicker.dc.html" style="min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none">
+<span style="font-size: 15px">きせかえ</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9C5BD"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(165deg, #4A62B0 0%, #22306A 48%, #0E1636 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2)"></span>夜の美術館<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8A84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+</a>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { notify: true }; }
+  renderVals() {
+    var self = this, on = this.state.notify;
+    return {
+      notifyStr: on ? 'true' : 'false',
+      switchBg: on ? 'linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%)' : 'rgba(255,255,255,0.16)',
+      switchShadow: on ? '0 0 0 4px rgba(233,160,90,0.14)' : 'inset 0 0 0 1px rgba(255,255,255,0.12)',
+      knobLeft: on ? '23px' : '3px',
+      toggleNotify: function () { self.setState({ notify: !self.state.notify }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

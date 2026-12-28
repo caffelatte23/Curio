@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>箱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3F1EC}a:hover{color:#FFFFFF}
+input::placeholder,textarea::placeholder{color:#8E8A84}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(120% 60% at 15% -5%, rgba(96,118,255,0.20) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 105% 45%, rgba(214,148,82,0.12) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C0E16 0%, #07080D 100%); font-family: 'Noto Sans JP', sans-serif; color: #F3F1EC; display: flex; flex-direction: column">
+<div style="height: 60px; flex: none; padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 6px 18px rgba(226,140,70,0.35), inset 0 1px 0 rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2A1608" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5l2-4.5h12l2 4.5"/><rect x="4" y="8.5" width="16" height="11.5" rx="2"/><path d="M10 12.5h4"/></svg></span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 900">箱</h1>
+</div>
+<div style="display: flex; gap: 4px">
+<button aria-label="案を探す" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: none; color: #C9C5BD; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+<a href="Settings.dc.html" aria-label="設定" style="width: 44px; height: 44px; border-radius: 50%; color: #C9C5BD; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow: auto; padding-bottom: 90px; display: flex; flex-direction: column">
+
+<section aria-label="届いた案" style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 18px">
+<h2 style="margin: 0 20px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span style="color: #E9C48A; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M17.7 6.3l-2.5 2.5M8.8 15.2l-2.5 2.5"/></svg></span>届いた案<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #E9C48A">{{incomingCount}}</span><span style="font-weight: 400; font-size: 12px; color: #8E8A84">Claudeから</span></h2>
+<sc-if value="{{hasIncoming}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px; overflow-x: auto; padding: 2px 20px 6px; scroll-snap-type: x mandatory">
+<sc-for list="{{incoming}}" as="p" hint-placeholder-count="2">
+<div style="flex: none; width: 276px; box-sizing: border-box; scroll-snap-align: start; position: relative; overflow: hidden; border-radius: 20px; padding: 16px; background: {{p.cover}}; box-shadow: 0 24px 40px -18px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 10px; color: #FFFFFF">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0) 45%), linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(4,5,10,0.55) 100%)"></span>
+<a href="ItemDetailIncoming.dc.html" style="position: relative; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #FFFFFF">
+<span style="font-size: 11px; color: rgba(255,255,255,0.8)">{{p.meta}}</span>
+<span style="font-size: 16px; font-weight: 900; line-height: 1.4">{{p.title}}</span>
+<span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{p.line}}</span>
+</a>
+<div style="position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px">
+<button onClick="{{p.skip}}" aria-label="{{p.skipLabel}}" style="height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.22); background: rgba(10,12,20,0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">見送り</button>
+<button onClick="{{p.adopt}}" aria-label="{{p.adoptLabel}}" style="height: 44px; border-radius: 14px; border: none; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">採用</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noIncoming}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0 20px; padding: 16px; border-radius: 16px; border: 1.5px dashed rgba(255,255,255,0.14); font-size: 13px; line-height: 1.7; color: #A9A59E">届いた案はもうありません。Claudeが新しい案を入れると、ここに並びます。</p>
+</sc-if>
+</section>
+
+<div role="group" aria-label="出どころで絞る" style="flex: none; margin: 0 20px; padding: 3px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08)">
+<sc-for list="{{tabs}}" as="f" hint-placeholder-count="4">
+<button aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="height: 38px; border-radius: 11px; border: none; background: {{f.bg}}; box-shadow: {{f.shadow}}; color: {{f.fg}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{f.label}}</button>
+</sc-for>
+</div>
+
+<div style="flex: none; padding: 10px 20px 6px; display: flex; gap: 8px">
+<button style="height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #C9C5BD; font: inherit; font-size: 13px; display: flex; align-items: center; gap: 4px; cursor: pointer">分野<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+<button style="height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #C9C5BD; font: inherit; font-size: 13px; display: flex; align-items: center; gap: 4px; cursor: pointer">大きさ<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+<span style="margin-left: auto; align-self: center; font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #A9A59E">{{boxCount}}件</span>
+</div>
+
+<div style="padding: 6px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<a href="ItemDetail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-decoration: none">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 56px; border-radius: 10px; background: {{it.tile}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(0,0,0,0.45); color: {{it.iconColor}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{it.isClaude}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M17.7 6.3l-2.5 2.5M8.8 15.2l-2.5 2.5"/></svg></sc-if>
+<sc-if value="{{it.isShare}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></sc-if>
+<sc-if value="{{it.isManual}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 700; line-height: 1.4">{{it.title}}</span>
+<span style="font-size: 12px; color: #A9A59E">{{it.meta}}</span>
+</span>
+<sc-if value="{{it.was}}" hint-placeholder-val="{{ false }}">
+<span style="flex: none; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(233,196,138,0.45); color: #E9C48A; font-size: 11px; font-weight: 700">一度着手</span>
+</sc-if>
+</a>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 162px; padding: 10px 10px 10px 16px; border-radius: 14px; color: #F3F1EC; background: rgba(28,30,40,0.92); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px">
+<span>{{toast}}</span>
+<button onClick="{{undo}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: #F3F1EC; color: #11131C; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">取り消す</button>
+</div>
+</sc-if>
+
+<a href="QuickAdd.dc.html" aria-label="ひとこと追加" style="position: absolute; right: 20px; bottom: 88px; width: 58px; height: 58px; border-radius: 20px; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+
+<nav aria-label="タブ" style="height: 68px; flex: none; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(12,13,19,0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+<a href="Box.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #F3F1EC; font-size: 12px; font-weight: 700">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5l2-4.5h12l2 4.5"/><rect x="4" y="8.5" width="16" height="11.5" rx="2"/><path d="M10 12.5h4"/></svg>箱</a>
+<a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #BDB9B1; font-size: 12px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>進行中</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var INCOMING = [
+  { id: 'a', title: 'APIの変更差分ウォッチャー', line: '使っているAPIの仕様書を毎日取ってきて、変わった所だけを知らせる。', field: 'バックエンド', size: '週末', cover: 'linear-gradient(165deg, #4A62B0 0%, #22306A 48%, #0E1636 100%)' },
+  { id: 'b', title: 'Markdownの表をきれいに揃える', line: '崩れたMarkdownの表を、列の幅をそろえて書き直すCLI。', field: 'CLI', size: '週末', cover: 'linear-gradient(165deg, #2E8A70 0%, #134235 48%, #08211A 100%)' },
+  { id: 'c', title: 'オフラインで動く買い物メモ', line: '電波がなくても書けて、つながったら家族と合わせる。', field: 'モバイル', size: '2週末', cover: 'linear-gradient(165deg, #7656B4 0%, #33225A 48%, #170F2B 100%)' }
+];
+var BOX = [
+  { title: '家の電気代を毎朝まとめる', src: 'share', meta: 'Futabaから・生活・週末・今日' },
+  { title: 'Webhookの中継・再送サービス', src: 'claude', meta: 'Claudeから・バックエンド・2週末・12月21日', tile: 'linear-gradient(165deg, #B8743E 0%, #6B3A1C 48%, #2A1409 100%)' },
+  { title: '冷蔵庫の中身を写真で残す', src: 'manual', meta: 'ひとこと・生活・週末・12月20日' },
+  { title: 'ブックマークを週ごとにまとめる', src: 'share', meta: 'Futabaから・1か月・12月18日' },
+  { title: '週ごとの作業ログを振り返る', src: 'manual', meta: 'ひとこと・12月17日', was: true }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { src: 'all', incoming: INCOMING.slice(), added: [], last: null }; }
+  renderVals() {
+    var self = this, s = this.state;
+    function decide(p, kind) {
+      return function () {
+        self.setState({
+          incoming: self.state.incoming.filter(function (x) { return x.id !== p.id; }),
+          added: kind === 'adopt' ? [p].concat(self.state.added) : self.state.added,
+          last: { p: p, kind: kind }
+        });
+      };
+    }
+    var incoming = s.incoming.map(function (p) {
+      return { title: p.title, line: p.line, cover: p.cover, meta: p.field + '・' + p.size,
+        adopt: decide(p, 'adopt'), skip: decide(p, 'skip'),
+        adoptLabel: p.title + 'を採用', skipLabel: p.title + 'を見送り' };
+    });
+    var added = s.added.map(function (p) { return { title: p.title, src: 'claude', meta: 'Claudeから・' + p.field + '・' + p.size + '・今日', tile: p.cover }; });
+    var all = added.concat(BOX);
+    var labels = [['all','すべて'],['claude','Claude'],['share','共有'],['manual','ひとこと']];
+    var tabs = labels.map(function (l) {
+      var on = s.src === l[0];
+      return { label: l[1], on: on ? 'true' : 'false',
+        bg: on ? 'rgba(255,255,255,0.14)' : 'transparent',
+        shadow: on ? 'inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 10px rgba(0,0,0,0.35)' : 'none',
+        fg: on ? '#F3F1EC' : '#A9A59E',
+        pick: function () { self.setState({ src: l[0] }); } };
+    });
+    var glass = 'linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 100%)';
+    var items = all.filter(function (it) { return s.src === 'all' || it.src === s.src; }).map(function (it) {
+      return { title: it.title, meta: it.meta, was: !!it.was,
+        isClaude: it.src === 'claude', isShare: it.src === 'share', isManual: it.src === 'manual',
+        tile: it.tile || glass, iconColor: it.src === 'claude' ? '#FFFFFF' : '#E9C48A' };
+    });
+    var last = s.last;
+    return {
+      incoming: incoming, incomingCount: incoming.length,
+      hasIncoming: incoming.length > 0, noIncoming: incoming.length === 0,
+      tabs: tabs, items: items, boxCount: 13 + added.length,
+      hasToast: !!last,
+      toast: last ? (last.kind === 'adopt' ? '「' + last.p.title + '」を箱に入れました' : '「' + last.p.title + '」を見送りました') : '',
+      undo: function () {
+        var l = self.state.last; if (!l) return;
+        self.setState({
+          incoming: [l.p].concat(self.state.incoming),
+          added: self.state.added.filter(function (x) { return x.id !== l.p.id; }),
+          last: null
+        });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+android {
+    namespace = "io.github.caffelatte23.curio"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+
+    defaultConfig {
+        applicationId = "io.github.caffelatte23.curio"
+        minSdk = 31
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        // 同じ鍵で署名したAPKだけが、データを残したまま上書きで入る。鍵は公開しないので、なければ各環境の既定の鍵を使う
+        val sharedKey = file("debug.keystore")
+        if (sharedKey.exists()) {
+            getByName("debug") { storeFile = sharedKey }
+        }
+    }
+
+    lint {
+        warningsAsErrors = true
+        // 新しい版が出ただけでCIが落ちないようにする
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "OldTargetApi")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.activity.compose)
+    implementation(libs.compose.material3)
+    implementation(libs.core.ktx)
+    implementation(libs.datastore.preferences)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.room.runtime)
+    implementation(libs.serialization.core)
+    implementation(libs.work.runtime)
+    ksp(libs.room.compiler)
+
+    testImplementation(libs.junit)
+}

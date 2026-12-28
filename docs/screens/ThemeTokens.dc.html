@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>テーマごとの色と書体</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1380px; height: 844px; box-sizing: border-box; padding: 36px 40px; background: #F6F4EF; font-family: 'Noto Sans JP', sans-serif; color: #1C1B19; display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); grid-auto-rows: min-content; column-gap: 16px; row-gap: 12px; align-items: center">
+<span></span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<div style="position: relative; height: 120px; border-radius: 18px; overflow: hidden; background: {{c.bg}}; color: {{c.ink}}; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; box-shadow: 0 10px 24px rgba(28,27,25,0.12)">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: {{c.glow}}"></span>
+<span style="position: relative; font-family: {{c.font}}; font-size: 22px; font-weight: {{c.weight}}">{{c.name}}</span>
+<span style="position: relative; font-size: 12px; color: {{c.sub}}">{{c.mood}}</span>
+</div>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">カードの表紙</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{c.covers}}" as="v" hint-placeholder-count="5">
+<span style="height: 64px; border-radius: 10px; background: {{v.bg}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 12px rgba(28,27,25,0.18)"></span>
+</sc-for>
+</div>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">採用（暖色）</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<div style="height: 44px; border-radius: 999px; background: {{c.bg}}; padding: 6px; box-sizing: border-box"><div style="height: 32px; border-radius: 999px; background: {{c.accent}}; box-shadow: {{c.accentShadow}}; color: {{c.onAccent}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">採用</div></div>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">見送り（色なし）</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<div style="height: 44px; border-radius: 999px; background: {{c.bg}}; padding: 6px; box-sizing: border-box"><div style="height: 32px; border-radius: 999px; background: {{c.btn}}; border: {{c.glassBorder}}; box-sizing: border-box; color: {{c.skipFg}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">見送り</div></div>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">文字と金具の色</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<div style="height: 44px; border-radius: 12px; background: {{c.bg}}; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 13px">
+<span style="color: {{c.ink}}; font-weight: 700">本文</span><span style="color: {{c.sub}}">補足</span><span style="color: {{c.gold}}">連続日数</span>
+</div>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">見出しの書体</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<span style="font-family: {{c.font}}; font-size: 20px; font-weight: {{c.weight}}">APIの変更差分</span>
+</sc-for>
+
+<span style="font-size: 14px; font-weight: 700; color: #5E5A52">質感</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5">
+<span style="font-size: 13px; line-height: 1.6; color: #3F3C37">{{c.texture}}</span>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1380,"height":844}}'>
+var THEMES = {
+  night: {
+    bg: '#07080D', bgSolid: '#0B0C12',
+    glow: 'radial-gradient(120% 60% at 15% -5%, rgba(96,118,255,0.20) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 105% 45%, rgba(214,148,82,0.12) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C0E16 0%, #07080D 100%)',
+    bgGrain: 0.10, blend: 'overlay',
+    ink: '#F3F1EC', sub: '#C9C5BD', muted: '#8E8A84',
+    titleFont: "'Noto Sans JP', sans-serif", titleWeight: 900,
+    glass: 'rgba(255,255,255,0.06)', glassStrong: 'rgba(28,30,40,0.72)', glassBorder: '1px solid rgba(255,255,255,0.10)',
+    gold: '#E9C48A', dash: 'rgba(255,255,255,0.16)',
+    accent: 'linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%)', onAccent: '#2A1608',
+    accentShadow: '0 6px 18px rgba(226,140,70,0.35), inset 0 1px 0 rgba(255,255,255,0.55)',
+    badge: 'linear-gradient(145deg, #F3DDB0, #D9A867)', onBadge: '#2A1E0C',
+    btn: 'rgba(255,255,255,0.06)', btnShadow: '0 8px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)',
+    nav: 'rgba(12,13,19,0.72)', navBorder: '1px solid rgba(255,255,255,0.07)',
+    cardInk: '#FFFFFF', cardSub: 'rgba(255,255,255,0.78)',
+    sheen: 'linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 32%, rgba(255,255,255,0) 50%)',
+    scrim: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(4,5,10,0.55) 72%, rgba(4,5,10,0.82) 100%)',
+    cardGrain: 0.22, artOpacity: 0.9, artFilter: 'drop-shadow(0 0 10px rgba(255,255,255,0.45))',
+    rim: 'inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.08)',
+    cardShadow: '0 40px 70px -20px rgba(0,0,0,0.75), 0 12px 24px rgba(0,0,0,0.45)',
+    backShadow: '0 20px 40px rgba(0,0,0,0.5)',
+    pinStamp: '#F4C98A', pinGlow: 'rgba(244,180,110,0.45)', laterStamp: '#A9C1FF', laterGlow: 'rgba(140,170,255,0.45)',
+    pinOn: '0 0 0 6px rgba(233,160,90,0.18), 0 10px 30px rgba(226,140,70,0.55)',
+    skipOnBg: 'rgba(255,255,255,0.22)', laterOnBg: 'linear-gradient(145deg, #D3DEFF 0%, #8AA4F0 48%, #4660B4 100%)', skipFg: '#E8E5DF', laterFg: '#A9C1FF', laterOnFg: '#0E1630', laterOn: '0 0 0 6px rgba(140,170,255,0.18), 0 10px 30px rgba(110,140,240,0.55), inset 0 1px 0 rgba(255,255,255,0.6)',
+    dot: { pin: '#E9A867', later: '#8FB0FF', skip: '#A8A29E' }
+  }
+
+};
+THEMES.dawn = {
+    bg: '#EEF1F7', bgSolid: '#F4F5F9',
+    glow: 'radial-gradient(90% 55% at 10% 0%, rgba(255,206,180,0.75) 0%, rgba(255,206,180,0) 60%), radial-gradient(80% 50% at 105% 40%, rgba(186,206,255,0.7) 0%, rgba(186,206,255,0) 60%), radial-gradient(90% 50% at 0% 105%, rgba(200,238,222,0.7) 0%, rgba(200,238,222,0) 60%), linear-gradient(180deg, #F6F7FA 0%, #E9ECF3 100%)',
+    bgGrain: 0.12, blend: 'multiply',
+    ink: '#1E2230', sub: '#4A5063', muted: '#5F6578',
+    titleFont: "'Zen Maru Gothic', sans-serif", titleWeight: 900,
+    glass: 'rgba(255,255,255,0.55)', glassStrong: 'rgba(255,255,255,0.85)', glassBorder: '1px solid rgba(255,255,255,0.85)',
+    gold: '#A85E22', dash: 'rgba(30,34,48,0.18)',
+    accent: 'linear-gradient(145deg, #FFD2B4 0%, #F29468 52%, #DA643E 100%)', onAccent: '#3A160A',
+    accentShadow: '0 8px 20px rgba(218,100,62,0.32), inset 0 1px 0 rgba(255,255,255,0.7)',
+    badge: 'linear-gradient(145deg, #FFFFFF, #FFE1CF)', onBadge: '#5A2A10',
+    btn: 'rgba(255,255,255,0.72)', btnShadow: '0 10px 24px rgba(60,70,110,0.16), inset 0 1px 0 #FFFFFF',
+    nav: 'rgba(255,255,255,0.62)', navBorder: '1px solid rgba(255,255,255,0.9)',
+    cardInk: '#FFFFFF', cardSub: 'rgba(255,255,255,0.9)',
+    sheen: 'linear-gradient(160deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.08) 35%, rgba(255,255,255,0) 55%)',
+    scrim: 'linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(22,26,52,0.38) 76%, rgba(22,26,52,0.6) 100%)',
+    cardGrain: 0.14, artOpacity: 0.85, artFilter: 'drop-shadow(0 0 8px rgba(255,255,255,0.7))',
+    rim: 'inset 0 1px 0 rgba(255,255,255,0.55), inset 0 0 0 1px rgba(255,255,255,0.25)',
+    cardShadow: '0 34px 60px -20px rgba(60,70,120,0.5), 0 10px 22px rgba(60,70,120,0.18)',
+    backShadow: '0 16px 32px rgba(60,70,120,0.22)',
+    pinStamp: '#FFFFFF', pinGlow: 'rgba(255,160,110,0.65)', laterStamp: '#FFFFFF', laterGlow: 'rgba(140,170,255,0.75)',
+    pinOn: '0 0 0 6px rgba(242,148,104,0.22), 0 12px 28px rgba(218,100,62,0.45), inset 0 1px 0 rgba(255,255,255,0.7)',
+    skipOnBg: 'linear-gradient(145deg, #FFFFFF 0%, #D6DAE5 100%)', laterOnBg: 'linear-gradient(145deg, #E2EAFF 0%, #95AEF6 50%, #5B79D9 100%)', skipFg: '#4A5063', laterFg: '#4566C9', laterOnFg: '#0E1A44', laterOn: '0 0 0 6px rgba(91,121,217,0.18), 0 12px 28px rgba(91,121,217,0.4), inset 0 1px 0 rgba(255,255,255,0.8)',
+    dot: { pin: '#DA643E', later: '#5B79D9', skip: '#8A90A0' }
+  };
+THEMES.sumi = {
+    bg: '#080808', bgSolid: '#0B0B0B',
+    glow: 'radial-gradient(110% 55% at 50% -10%, rgba(201,169,106,0.18) 0%, rgba(0,0,0,0) 60%), radial-gradient(80% 40% at 100% 100%, rgba(201,169,106,0.07) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #131210 0%, #070707 100%)',
+    bgGrain: 0.14, blend: 'overlay',
+    ink: '#EFE9DD', sub: '#C2B9A7', muted: '#968D7C',
+    titleFont: "'Noto Serif JP', serif", titleWeight: 900,
+    glass: 'rgba(255,245,225,0.05)', glassStrong: 'rgba(24,22,19,0.85)', glassBorder: '1px solid rgba(214,182,120,0.24)',
+    gold: '#D8B77A', dash: 'rgba(214,182,120,0.25)',
+    accent: 'linear-gradient(145deg, #F4E2B0 0%, #CBA460 50%, #8E6A2E 100%)', onAccent: '#1E1608',
+    accentShadow: '0 6px 18px rgba(201,161,92,0.3), inset 0 1px 0 rgba(255,250,230,0.6)',
+    badge: 'linear-gradient(145deg, #F4E2B0, #C9A15C)', onBadge: '#1E1608',
+    btn: 'rgba(255,245,225,0.05)', btnShadow: '0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,235,200,0.12)',
+    nav: 'rgba(10,10,10,0.82)', navBorder: '1px solid rgba(214,182,120,0.14)',
+    cardInk: '#F5EEDF', cardSub: 'rgba(245,238,223,0.76)',
+    sheen: 'linear-gradient(160deg, rgba(255,240,210,0.12) 0%, rgba(255,240,210,0.02) 32%, rgba(255,240,210,0) 50%)',
+    scrim: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.5) 72%, rgba(0,0,0,0.8) 100%)',
+    cardGrain: 0.28, artOpacity: 0.85, artFilter: 'sepia(1) saturate(2.4) brightness(0.92) drop-shadow(0 0 8px rgba(216,183,122,0.55))',
+    rim: 'inset 0 1px 0 rgba(255,230,180,0.28), inset 0 0 0 1px rgba(214,182,120,0.24)',
+    cardShadow: '0 40px 70px -20px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.6)',
+    backShadow: '0 20px 40px rgba(0,0,0,0.6)',
+    pinStamp: '#E6C78C', pinGlow: 'rgba(216,183,122,0.45)', laterStamp: '#D4DBE8', laterGlow: 'rgba(200,210,230,0.35)',
+    pinOn: '0 0 0 6px rgba(201,161,92,0.18), 0 10px 30px rgba(201,161,92,0.45), inset 0 1px 0 rgba(255,250,230,0.6)',
+    skipOnBg: 'rgba(255,245,225,0.2)', laterOnBg: 'linear-gradient(145deg, #F3F5F9 0%, #BBC3D1 50%, #6E7789 100%)', skipFg: '#E3DCCD', laterFg: '#C9D2E3', laterOnFg: '#12151C', laterOn: '0 0 0 6px rgba(200,210,230,0.14), 0 10px 28px rgba(150,165,190,0.4), inset 0 1px 0 #FFFFFF',
+    dot: { pin: '#D8B77A', later: '#C9D2E3', skip: '#968D7C' }
+  };
+THEMES.dusk = {
+    bg: '#120C1A', bgSolid: '#160E20',
+    glow: 'radial-gradient(120% 55% at 50% 112%, rgba(255,140,90,0.38) 0%, rgba(255,140,90,0) 60%), radial-gradient(90% 50% at 0% -5%, rgba(140,80,200,0.32) 0%, rgba(140,80,200,0) 60%), linear-gradient(180deg, #1C1230 0%, #120C1A 55%, #1E0F18 100%)',
+    bgGrain: 0.12, blend: 'overlay',
+    ink: '#FBEFE8', sub: '#E0C9C4', muted: '#A893A0',
+    titleFont: "'Noto Sans JP', sans-serif", titleWeight: 900,
+    glass: 'rgba(255,230,220,0.07)', glassStrong: 'rgba(40,24,44,0.82)', glassBorder: '1px solid rgba(255,200,190,0.16)',
+    gold: '#FFC08A', dash: 'rgba(255,200,190,0.2)',
+    accent: 'linear-gradient(145deg, #FFD3A1 0%, #FF8C6B 50%, #E0457A 100%)', onAccent: '#2A0A14',
+    accentShadow: '0 6px 18px rgba(255,120,110,0.35), inset 0 1px 0 rgba(255,255,255,0.55)',
+    badge: 'linear-gradient(145deg, #FFE3C2, #FFB08A)', onBadge: '#3A1408',
+    btn: 'rgba(255,230,220,0.07)', btnShadow: '0 8px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,220,210,0.14)',
+    nav: 'rgba(22,14,28,0.76)', navBorder: '1px solid rgba(255,200,190,0.1)',
+    cardInk: '#FFFFFF', cardSub: 'rgba(255,255,255,0.82)',
+    sheen: 'linear-gradient(160deg, rgba(255,220,200,0.18) 0%, rgba(255,220,200,0.03) 32%, rgba(255,220,200,0) 50%)',
+    scrim: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(20,8,24,0.55) 72%, rgba(20,8,24,0.82) 100%)',
+    cardGrain: 0.2, artOpacity: 0.9, artFilter: 'drop-shadow(0 0 10px rgba(255,190,160,0.55))',
+    rim: 'inset 0 1px 0 rgba(255,220,210,0.25), inset 0 0 0 1px rgba(255,200,190,0.1)',
+    cardShadow: '0 40px 70px -20px rgba(10,0,10,0.8), 0 12px 24px rgba(10,0,10,0.5)',
+    backShadow: '0 20px 40px rgba(10,0,10,0.55)',
+    pinStamp: '#FFC7A0', pinGlow: 'rgba(255,150,110,0.5)', laterStamp: '#CFC8FF', laterGlow: 'rgba(170,160,255,0.45)',
+    pinOn: '0 0 0 6px rgba(255,140,107,0.18), 0 10px 30px rgba(224,69,122,0.5), inset 0 1px 0 rgba(255,255,255,0.55)',
+    skipOnBg: 'rgba(255,230,220,0.2)', laterOnBg: 'linear-gradient(145deg, #E2DCFF 0%, #9C8CF0 50%, #5B4AB8 100%)', skipFg: '#EBDDD8', laterFg: '#B9AEFF', laterOnFg: '#140E36', laterOn: '0 0 0 6px rgba(156,140,240,0.18), 0 10px 30px rgba(110,90,220,0.5), inset 0 1px 0 rgba(255,255,255,0.6)',
+    dot: { pin: '#FF8C6B', later: '#9C8CF0', skip: '#A893A0' }
+  };
+THEMES.celadon = {
+    bg: '#E7EEEA', bgSolid: '#EEF3F0',
+    glow: 'radial-gradient(100% 55% at 25% -10%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 60%), radial-gradient(90% 55% at 100% 105%, rgba(140,185,168,0.38) 0%, rgba(140,185,168,0) 60%), linear-gradient(180deg, #EFF4F1 0%, #DCE6E1 100%)',
+    bgGrain: 0.1, blend: 'multiply',
+    ink: '#1B2A26', sub: '#455852', muted: '#56685F',
+    titleFont: "'Noto Serif JP', serif", titleWeight: 700,
+    glass: 'rgba(255,255,255,0.6)', glassStrong: 'rgba(255,255,255,0.88)', glassBorder: '1px solid rgba(255,255,255,0.9)',
+    gold: '#7E5F24', dash: 'rgba(27,42,38,0.18)',
+    accent: 'linear-gradient(145deg, #F7D9B8 0%, #D98E5E 50%, #A85A34 100%)', onAccent: '#2E1406',
+    accentShadow: '0 8px 18px rgba(168,90,52,0.3), inset 0 1px 0 rgba(255,255,255,0.7)',
+    badge: 'linear-gradient(145deg, #FFFFFF, #E8DCC4)', onBadge: '#4A3410',
+    btn: 'rgba(255,255,255,0.75)', btnShadow: '0 10px 22px rgba(40,70,60,0.16), inset 0 1px 0 #FFFFFF',
+    nav: 'rgba(240,245,242,0.72)', navBorder: '1px solid rgba(255,255,255,0.9)',
+    cardInk: '#FFFFFF', cardSub: 'rgba(255,255,255,0.9)',
+    sheen: 'radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0) 62%)',
+    scrim: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(10,30,26,0.34) 78%, rgba(10,30,26,0.58) 100%)',
+    cardGrain: 0.1, artOpacity: 0.72, artFilter: 'drop-shadow(0 0 6px rgba(255,255,255,0.6))',
+    rim: 'inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -4px 10px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.25)',
+    cardShadow: '0 30px 50px -18px rgba(30,60,50,0.45), 0 8px 18px rgba(30,60,50,0.16)',
+    backShadow: '0 14px 28px rgba(30,60,50,0.2)',
+    pinStamp: '#FFFFFF', pinGlow: 'rgba(217,142,94,0.6)', laterStamp: '#FFFFFF', laterGlow: 'rgba(110,147,200,0.65)',
+    pinOn: '0 0 0 6px rgba(217,142,94,0.2), 0 12px 26px rgba(168,90,52,0.4), inset 0 1px 0 rgba(255,255,255,0.6)',
+    skipOnBg: 'linear-gradient(145deg, #FFFFFF 0%, #D3DCD8 100%)', laterOnBg: 'linear-gradient(145deg, #DCE8F8 0%, #8FB0DC 50%, #4F75AE 100%)', skipFg: '#455852', laterFg: '#3F669E', laterOnFg: '#0C1A30', laterOn: '0 0 0 6px rgba(79,117,174,0.18), 0 12px 26px rgba(79,117,174,0.4), inset 0 1px 0 rgba(255,255,255,0.8)',
+    dot: { pin: '#C06E46', later: '#4F75AE', skip: '#7E8D88' }
+  };
+var COVERS = {
+  night: {
+    backend: { bg: 'linear-gradient(165deg, #2C4F96 0%, #172B5C 46%, #0A1430 100%)', orb: 'rgba(120,170,255,0.55)' },
+    oss: { bg: 'linear-gradient(165deg, #2E8A70 0%, #134235 48%, #08211A 100%)', orb: 'rgba(110,230,180,0.45)' },
+    mobile: { bg: 'linear-gradient(165deg, #7656B4 0%, #33225A 48%, #170F2B 100%)', orb: 'rgba(200,160,255,0.5)' },
+    design: { bg: 'linear-gradient(165deg, #B5583F 0%, #5A2418 48%, #2A0F0A 100%)', orb: 'rgba(255,170,120,0.5)' },
+    cli: { bg: 'linear-gradient(165deg, #4C4E58 0%, #22232A 48%, #101115 100%)', orb: 'rgba(200,210,230,0.35)' }
+  }
+
+};
+COVERS.dawn = {
+  backend: { bg: 'linear-gradient(160deg, #9CBBFF 0%, #5D80E2 50%, #3B55B2 100%)', orb: 'rgba(255,255,255,0.6)' },
+  oss: { bg: 'linear-gradient(160deg, #8CDCC0 0%, #3EA383 50%, #22745C 100%)', orb: 'rgba(255,255,255,0.55)' },
+  mobile: { bg: 'linear-gradient(160deg, #D0B4FF 0%, #8F6CE0 50%, #6143B2 100%)', orb: 'rgba(255,255,255,0.55)' },
+  design: { bg: 'linear-gradient(160deg, #FFBEA4 0%, #EC7C60 50%, #C2523C 100%)', orb: 'rgba(255,255,255,0.55)' },
+  cli: { bg: 'linear-gradient(160deg, #C3C8D4 0%, #7C8396 50%, #4E5466 100%)', orb: 'rgba(255,255,255,0.5)' }
+};
+COVERS.sumi = {
+  backend: { bg: 'linear-gradient(165deg, #2B303B 0%, #15171D 55%, #0A0B0E 100%)', orb: 'rgba(216,183,122,0.26)' },
+  oss: { bg: 'linear-gradient(165deg, #2A342F 0%, #141A17 55%, #0A0D0B 100%)', orb: 'rgba(216,183,122,0.26)' },
+  mobile: { bg: 'linear-gradient(165deg, #312B38 0%, #17141B 55%, #0C0A0E 100%)', orb: 'rgba(216,183,122,0.26)' },
+  design: { bg: 'linear-gradient(165deg, #3A2C27 0%, #1C1512 55%, #0E0A09 100%)', orb: 'rgba(216,183,122,0.28)' },
+  cli: { bg: 'linear-gradient(165deg, #2E2D2A 0%, #161514 55%, #0B0B0A 100%)', orb: 'rgba(216,183,122,0.24)' }
+};
+COVERS.dusk = {
+  backend: { bg: 'linear-gradient(165deg, #5B6BD6 0%, #3A2C7A 50%, #1C1338 100%)', orb: 'rgba(255,170,140,0.48)' },
+  oss: { bg: 'linear-gradient(165deg, #3FA68E 0%, #24506A 50%, #13213A 100%)', orb: 'rgba(255,180,140,0.45)' },
+  mobile: { bg: 'linear-gradient(165deg, #B068D0 0%, #5A2C7A 50%, #25123A 100%)', orb: 'rgba(255,180,150,0.45)' },
+  design: { bg: 'linear-gradient(165deg, #FF8A6A 0%, #B0386A 50%, #4A1530 100%)', orb: 'rgba(255,210,160,0.5)' },
+  cli: { bg: 'linear-gradient(165deg, #7A6A8C 0%, #3A2E48 50%, #1A1422 100%)', orb: 'rgba(255,180,150,0.38)' }
+};
+COVERS.celadon = {
+  backend: { bg: 'linear-gradient(160deg, #7C9ED0 0%, #3C6098 50%, #223E6A 100%)', orb: 'rgba(255,255,255,0.5)' },
+  oss: { bg: 'linear-gradient(160deg, #A6CFBF 0%, #5E9886 50%, #36695A 100%)', orb: 'rgba(255,255,255,0.5)' },
+  mobile: { bg: 'linear-gradient(160deg, #C2AEDD 0%, #7D67A8 50%, #54437A 100%)', orb: 'rgba(255,255,255,0.5)' },
+  design: { bg: 'linear-gradient(160deg, #EDAE88 0%, #C06E46 50%, #8A4426 100%)', orb: 'rgba(255,255,255,0.5)' },
+  cli: { bg: 'linear-gradient(160deg, #B2B9B6 0%, #6E7773 50%, #474E4B 100%)', orb: 'rgba(255,255,255,0.45)' }
+};
+var META = [
+  { k: 'night', name: '夜の美術館', mood: '標準・暗い', texture: '宝石色の表紙に光の玉と細かな粒子。ボタンはすりガラス。', font: "'Noto Sans JP', sans-serif" },
+  { k: 'dawn', name: '朝の窓辺', mood: '明るい', texture: '淡い光が3方向から差す背景。表紙は明るいグラデーションに強めのつや。', font: '' },
+  { k: 'dusk', name: '夕暮れ', mood: '暗い・暖かい', texture: '下から夕日の光、上に紫の空。表紙は夕焼け色のグラデーションに光の玉。', font: '' },
+  { k: 'celadon', name: '青磁', mood: '明るい', texture: '焼き物のつやを強めに。表紙は瑠璃・青磁・藤・柿の釉薬の色。', font: '' },
+  { k: 'sumi', name: '墨と金', mood: '暗い', texture: '墨のグラデーションに金の線画。縁取りも金で細く。', font: '' }
+];
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      cols: META.map(function (m) {
+        var t = THEMES[m.k], cv = COVERS[m.k];
+        return Object.assign({}, t, {
+          name: m.name, mood: m.mood, texture: m.texture, font: t.titleFont, weight: t.titleWeight,
+          later: t.laterOnBg,
+          covers: ['backend', 'oss', 'mobile', 'design', 'cli'].map(function (a) { return { bg: cv[a].bg }; })
+        });
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

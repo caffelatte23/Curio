@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>朝9時の通知</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3F1EC}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(80% 45% at 80% 85%, rgba(214,148,82,0.30) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 10% 20%, rgba(96,118,255,0.28) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #141829 0%, #0A0C14 60%, #120D0B 100%); font-family: 'Noto Sans JP', sans-serif; color: #F3F1EC; display: flex; flex-direction: column; align-items: stretch; padding: 96px 14px 28px; gap: 10px">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 40px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 84px; font-weight: 400; line-height: 1; letter-spacing: -0.02em">9:00</span>
+<span style="font-size: 15px; color: #DAD6CE">12月24日 木曜日</span>
+</div>
+
+<div style="border-radius: 24px; background: rgba(28,30,40,0.72); border: 1px solid rgba(255,255,255,0.10); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 20px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10); padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C9C5BD">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2A1608" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5l2-4.5h12l2 4.5"/><rect x="4" y="8.5" width="16" height="11.5" rx="2"/><path d="M10 12.5h4"/></svg></span>
+<span>Curio・今</span>
+</div>
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">Claudeから案が3つ届きました</span>
+<span style="font-size: 14px; line-height: 1.6; color: #DAD6CE">「APIの変更差分ウォッチャー」ほか2つ。箱で採用か見送りを選べます。</span>
+</div>
+<span aria-hidden="true" style="flex: none; position: relative; width: 52px; height: 64px">
+<span style="position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(165deg, #2C4F96 0%, #0A1430 100%); transform: translate(-6px, 4px) rotate(-8deg); filter: brightness(0.6)"></span>
+<span style="position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(165deg, #B8743E 0%, #6B3A1C 48%, #2A1409 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 14px rgba(0,0,0,0.5)"></span>
+</span>
+</div>
+<div style="display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 4px">
+<a href="Box.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #E9C48A; text-decoration: none">箱を開く</a>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; justify-content: center">
+<span aria-hidden="true" style="width: 120px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.55)"></span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

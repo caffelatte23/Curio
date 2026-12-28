@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>案の詳細</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3F1EC}a:hover{color:#FFFFFF}
+input::placeholder,textarea::placeholder{color:#8E8A84}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(120% 60% at 15% -5%, rgba(96,118,255,0.20) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 105% 45%, rgba(214,148,82,0.12) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C0E16 0%, #07080D 100%); font-family: 'Noto Sans JP', sans-serif; color: #F3F1EC; display: flex; flex-direction: column">
+<div style="height: 60px; flex: none; padding: 0 12px; display: flex; align-items: center; justify-content: space-between">
+<a href="Box.dc.html" aria-label="箱に戻る" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C9C5BD"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<button aria-label="ほかの操作" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: none; color: #C9C5BD; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="position: relative; height: 128px; flex: none; border-radius: 20px; overflow: hidden; background: {{c.cover}}; box-shadow: 0 30px 50px -18px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.22)">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(circle at 80% 30%, rgba(255,230,200,0.45) 0%, rgba(0,0,0,0) 48%)"></span>
+<span aria-hidden="true" style="position: absolute; right: 24px; top: 24px; color: #FFFFFF; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); display: flex"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M17.7 6.3l-2.5 2.5M8.8 15.2l-2.5 2.5"/></svg></span>
+<span style="position: absolute; left: 18px; bottom: 16px; display: flex; gap: 6px">
+<span style="padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.3); font-size: 12px; color: #FFFFFF">{{c.badge}}</span>
+<span style="padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.3); font-size: 12px; color: #FFFFFF">{{c.date}}</span>
+</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 23px; font-weight: 900; line-height: 1.4">{{c.title}}</h1>
+<span style="font-size: 13px; color: #A9A59E">{{c.meta}}</span>
+</div>
+
+<sc-if value="{{showSteps}}" hint-placeholder-val="{{ true }}">
+<section aria-label="状態" style="padding: 14px 12px 12px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative">
+<span aria-hidden="true" style="position: absolute; top: 7px; left: 50%; width: 100%; height: 2px; background: {{s.line}}; display: {{s.lineShow}}"></span>
+<span aria-hidden="true" style="position: relative; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; background: {{s.dot}}; border: {{s.ring}}; box-shadow: {{s.glow}}"></span>
+<span style="font-size: 11px; font-weight: {{s.weight}}; color: {{s.fg}}; white-space: nowrap">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #A9A59E; text-align: center">{{stateNote}}</span>
+</section>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #A9A59E">概要</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #DAD6CE">{{c.body}}</p>
+</section>
+
+<sc-if value="{{isProposed}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #A9A59E">学べること</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #DAD6CE">{{c.learn}}</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #A9A59E">最初の一歩</h2>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(233,160,90,0.10); border: 1px solid rgba(237,183,124,0.35); font-size: 14px; line-height: 1.7">{{c.first}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{showMemo}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #A9A59E">メモ</h2>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(233,160,90,0.10); border: 1px solid rgba(237,183,124,0.35); font-size: 14px; line-height: 1.6">{{c.memo}}</p>
+<label for="memo" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">メモを足す</label>
+<textarea id="memo" rows="2" placeholder="メモを足す" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #F3F1EC; font: inherit; font-size: 14px; resize: none"></textarea>
+</section>
+</sc-if>
+
+</div>
+
+<div style="flex: none; padding: 12px 20px 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(12,13,19,0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{isProposed}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px">
+<button onClick="{{skip}}" style="height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #F3F1EC; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">見送り</button>
+<button onClick="{{adopt}}" style="height: 54px; border-radius: 18px; border: none; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer">採用して箱に入れる</button>
+</div>
+</sc-if>
+<sc-if value="{{isSkipped}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="height: 30px; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: #DAD6CE">見送りました</span>
+<a href="Box.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; color: #A9C1FF">箱に戻る</a>
+</div>
+</sc-if>
+<sc-if value="{{showAdvance}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{advance}}" style="height: 54px; border-radius: 18px; border: none; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer">{{primary}}</button>
+</sc-if>
+<sc-if value="{{canReturn}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{backToBox}}" style="min-height: 44px; border: none; background: none; color: #C9C5BD; font: inherit; font-size: 14px; cursor: pointer">止まったので箱に戻す</button>
+</sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<span style="height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; color: #9FD8B8"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>形になりました</span>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startState":{"editor":"enum","options":["proposed","0","1","2","3","4"],"default":"0"},"$preview":{"width":390,"height":844}}'>
+var BOXED = { cover: 'linear-gradient(165deg, #B8743E 0%, #6B3A1C 48%, #2A1409 100%)', badge: 'Claudeから', date: '12月21日', title: 'Webhookの中継・再送サービス', meta: 'バックエンド・2週末',
+  body: 'GitHubなどから届くWebhookを受け取って保存し、自分のサービスへ配り直す小さな中継です。失敗したら間隔を空けて再送し、何度もだめなものは別の置き場に移します。',
+  memo: '再送の間隔を少しずつ伸ばす所を試したい' };
+var PROPOSED = { cover: 'linear-gradient(165deg, #4A62B0 0%, #22306A 48%, #0E1636 100%)', badge: '届いた案', date: '今日', title: 'APIの変更差分ウォッチャー', meta: 'Claudeから・バックエンド・週末',
+  body: '使っているAPIの仕様書を毎日取ってきて、前の日と比べ、変わった所だけを知らせます。',
+  learn: 'OpenAPIの読み方、差分の取り方、定期実行と通知の組み立て方',
+  first: 'よく使うAPIを1つ選び、仕様書のURLから毎朝取ってきて保存するだけの処理を書く' };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var p = props.startState;
+    this.state = { st: p === 'proposed' ? 'proposed' : Number(p || 0), from: p === 'proposed' ? 'proposed' : 'box' };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state.st;
+    var c = this.state.from === 'proposed' ? PROPOSED : BOXED;
+    if (this.state.from === 'proposed' && st !== 'proposed' && st !== 'skipped') c = Object.assign({}, c, { badge: 'Claudeから', memo: 'まだメモはありません' });
+    var names = ['箱', '着手', '設計中', '実装中', '形になった'];
+    var n = typeof st === 'number' ? st : -1;
+    var steps = names.map(function (nm, i) {
+      var done = i < n, cur = i === n;
+      return { label: nm,
+        dot: done ? '#E39A55' : (cur ? 'linear-gradient(145deg, #F6D49B, #C0612E)' : 'rgba(255,255,255,0.06)'),
+        ring: done || cur ? 'none' : '1.5px solid rgba(255,255,255,0.22)',
+        glow: cur ? '0 0 0 5px rgba(233,160,90,0.18), 0 0 14px rgba(233,160,90,0.6)' : 'none',
+        fg: cur ? '#F3F1EC' : (done ? '#C9C5BD' : '#8E8A84'), weight: cur ? 700 : 500,
+        line: i < n ? '#E39A55' : 'rgba(255,255,255,0.14)', lineShow: i < 4 ? 'block' : 'none' };
+    });
+    return {
+      c: c, steps: steps,
+      isProposed: st === 'proposed', isSkipped: st === 'skipped',
+      showSteps: n >= 0, showMemo: n >= 0,
+      stateNote: n === 0 ? 'まだ着手していません' : 'Duoとつなぐまでは、ここで手で進めます',
+      primary: n === 0 ? '着手する' : (n > 0 && n < 4 ? '「' + names[n + 1] + '」にする' : ''),
+      showAdvance: n >= 0 && n < 4,
+      canReturn: n > 0 && n < 4,
+      isDone: n === 4,
+      adopt: function () { self.setState({ st: 0 }); },
+      skip: function () { self.setState({ st: 'skipped' }); },
+      advance: function () { if (typeof self.state.st === 'number' && self.state.st < 4) self.setState({ st: self.state.st + 1 }); },
+      backToBox: function () { self.setState({ st: 0 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

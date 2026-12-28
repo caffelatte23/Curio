@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>共有で受け取る</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3F1EC}a:hover{color:#FFFFFF}
+input::placeholder,textarea::placeholder{color:#8E8A84}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(120% 60% at 15% -5%, rgba(96,118,255,0.20) 0%, rgba(0,0,0,0) 60%), radial-gradient(90% 50% at 105% 45%, rgba(214,148,82,0.12) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C0E16 0%, #07080D 100%); font-family: 'Noto Sans JP', sans-serif; color: #F3F1EC; display: flex; flex-direction: column">
+<div aria-hidden="true" style="position: absolute; inset: 0; padding: 70px 24px; display: flex; flex-direction: column; gap: 14px; filter: blur(2px); opacity: 0.5">
+<span style="height: 26px; width: 55%; border-radius: 8px; background: rgba(255,255,255,0.18)"></span>
+<span style="height: 70px; border-radius: 14px; background: rgba(255,255,255,0.10)"></span>
+<span style="height: 70px; border-radius: 14px; background: rgba(255,255,255,0.10)"></span>
+<span style="height: 70px; border-radius: 14px; background: rgba(255,255,255,0.10)"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4,5,10,0.62)"></div>
+<form style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #1B1E2B 0%, #11131C 100%); border-top: 1px solid rgba(255,255,255,0.12); box-shadow: 0 -30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.10); display: flex; flex-direction: column; gap: 16px" onSubmit="{{submit}}">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.25)"></span>
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 18px; font-weight: 900">箱に入れる</h1>
+<span style="font-size: 12px; color: #A9A59E">Futabaから共有された文</span>
+</div>
+</div>
+<blockquote style="margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.18); font-size: 13px; line-height: 1.7; color: #C9C5BD; white-space: pre-line">家の電気代を毎朝まとめる
+スマートメーターの値を朝に取ってきて、前の日との差を知らせる。グラフは週ごとで見られればいい。</blockquote>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="sr-title" style="font-size: 13px; font-weight: 700; color: #C9C5BD">題名 <span style="font-weight: 400; color: #8E8A84">1行目から入れました</span></label>
+<input id="sr-title" type="text" value="家の電気代を毎朝まとめる" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #F3F1EC; font: inherit; font-size: 15px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="sr-line" style="font-size: 13px; font-weight: 700; color: #C9C5BD">ひとこと</label>
+<textarea id="sr-line" rows="3" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #F3F1EC; font: inherit; font-size: 15px; resize: none; line-height: 1.6">スマートメーターの値を朝に取ってきて、前の日との差を知らせる。グラフは週ごとで見られればいい。</textarea>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span id="size-label" style="font-size: 13px; font-weight: 700; color: #C9C5BD">大きさ <span style="font-weight: 400; color: #8E8A84">なくてもよい</span></span>
+<div role="group" aria-labelledby="size-label" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 3px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08)">
+<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{z.on}}" onClick="{{z.pick}}" style="height: 40px; border-radius: 11px; border: none; background: {{z.bg}}; color: {{z.fg}}; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{z.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 4px">
+<button type="button" style="height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #C9C5BD; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">やめる</button>
+<a href="Box.dc.html" style="height: 54px; border-radius: 18px; background: linear-gradient(145deg, #F6D49B 0%, #E39A55 48%, #C0612E 100%); box-shadow: 0 10px 30px rgba(226,140,70,0.4), inset 0 1px 0 rgba(255,255,255,0.55); color: #2A1608; text-decoration: none; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center">箱に入れる</a>
+</div>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { size: '週末' }; }
+  renderVals() {
+    var self = this;
+    var sizes = ['週末', '2週末', '1か月'].map(function (z) {
+      var on = self.state.size === z;
+      return { label: z, on: on ? 'true' : 'false', bg: on ? 'rgba(255,255,255,0.16)' : 'transparent', fg: on ? '#F3F1EC' : '#A9A59E',
+        pick: function () { self.setState({ size: on ? null : z }); } };
+    });
+    return { sizes: sizes, submit: function (e) { if (e && e.preventDefault) e.preventDefault(); } };
+  }
+}
+</script>
+</body>
+</html>

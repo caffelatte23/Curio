@@ -1,0 +1,31 @@
+package io.github.caffelatte23.curio.ui
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.navigation3.runtime.NavKey
+import io.github.caffelatte23.curio.R
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object BoxScreen : NavKey
+
+@Serializable
+data object ProgressScreen : NavKey
+
+@Serializable
+data object QuickAddScreen : NavKey
+
+enum class Tab(val screen: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    Box(BoxScreen, R.string.tab_box, R.drawable.ic_box),
+    Progress(ProgressScreen, R.string.tab_progress, R.drawable.ic_progress),
+}
+
+/** 表示中の画面がタブなら、そのタブ。タブの上に開いた画面なら null。 */
+fun List<NavKey>.currentTab(): Tab? = Tab.entries.find { it.screen == lastOrNull() }
+
+/** タブを切り替える。どのタブからも、戻ると箱に着く。 */
+fun MutableList<NavKey>.switchTo(tab: Tab) {
+    if (currentTab() == tab) return
+    while (size > 1) removeAt(lastIndex)
+    if (tab != Tab.Box) add(tab.screen)
+}
