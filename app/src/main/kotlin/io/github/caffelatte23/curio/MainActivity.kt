@@ -14,7 +14,7 @@ import io.github.caffelatte23.curio.ui.theme.CurioTheme
 class MainActivity : ComponentActivity() {
     private val viewModel: CurioViewModel by viewModels {
         val app = application as CurioApplication
-        viewModelFactory { initializer { CurioViewModel(app.repository, app.themeStore) } }
+        viewModelFactory { initializer { CurioViewModel(app.repository, app.themeStore, app.onboardingStore) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
