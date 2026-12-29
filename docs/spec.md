@@ -16,14 +16,14 @@ flowchart LR
     mcp
     api
   end
-  oauth -->|ログイン名を確かめる| github[GitHub]
+  oauth -->|本人かを確かめる| access[Cloudflare Access]
   mcp --> d1[(D1 items)]
   api --> d1
 ```
 
 | パス | 使う人 | 認証 | 中身 |
 | --- | --- | --- | --- |
-| /mcp | Claudeのコネクタ | OAuth（GitHubログイン、許可したログイン名だけ） | MCPツール add_ideas・list_items |
+| /mcp | Claudeのコネクタ | OAuth（Cloudflare Accessでログイン、許可したメールアドレスだけ） | MCPツール add_ideas・list_items |
 | /authorize・/callback・/token・/register | Claudeのコネクタ | なし（OAuthの手続きそのもの） | workers-oauth-provider が受け持つ |
 | /api/sync・/api/changes | Androidアプリ | Bearer トークン | 同期 |
 
@@ -31,9 +31,10 @@ flowchart LR
 | --- | --- | --- |
 | DB | D1 | 案の表 items |
 | OAUTH_KV | KV | OAuthの付与とトークン（ライブラリが使う） |
-| GITHUB_CLIENT_ID・GITHUB_CLIENT_SECRET | シークレット | GitHubのOAuth App |
+| ACCESS_CLIENT_ID・ACCESS_CLIENT_SECRET | シークレット | Access for SaaS（OIDC）のアプリ |
+| ACCESS_AUTHORIZATION_URL・ACCESS_TOKEN_URL・ACCESS_JWKS_URL | シークレット | 同じアプリの、認可・トークン・公開鍵のURL |
 | COOKIE_ENCRYPTION_KEY | シークレット | 承認画面のCookieを暗号化する鍵 |
-| ALLOWED_GITHUB_LOGIN | 変数 | 通すGitHubのログイン名（本人のもの1つ） |
+| ALLOWED_EMAIL | シークレット | 通すメールアドレス（本人のもの1つ）。リポジトリが公開なので、変数にしない |
 | APP_TOKEN | シークレット | アプリが送るトークン |
 
 ## 2. D1 のテーブル
@@ -206,8 +207,8 @@ data class OutboxEntity(
 
 1. claude.ai が /mcp を呼ぶと、401と認証の案内を返します。
 2. claude.ai が /register で自分を登録し、/authorize へ進みます。
-3. Worker が GitHub のログイン画面へ送ります。
-4. /callback で GitHub の /user を読み、login が ALLOWED_GITHUB_LOGIN と同じときだけ承認を終えます。違えば403です。
+3. Worker が Cloudflare Access のログイン画面へ送ります。Accessのポリシーが、本人のメールアドレスだけを通します。
+4. /callback で Access の id_token を受け取り、署名・期限・発行元（iss）・宛先（aud）を確かめます。email が ALLOWED_EMAIL と同じときだけ承認を終えます。違えば403です。
 5. claude.ai がトークンを受け取り、以後は /mcp をトークン付きで呼びます。
 
 つながるかどうかは、[コネクタの確認](connector-check.md)の手順で、実装の前に確かめます。

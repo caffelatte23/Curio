@@ -1,6 +1,6 @@
 # コネクタのOAuthを手元で確かめる
 
-カスタムコネクタが、GitHubログインのOAuthでつながるかを、サーバーを作る前に確かめます（[計画](plan.md)のv0.2-C）。公式ドキュメントではつながる条件がそろっていて、残る確認はデプロイして1回つなぐことだけです。
+カスタムコネクタが、Cloudflare AccessでログインするOAuthでつながるかを、サーバーを作る前に確かめます（[計画](plan.md)のv0.2-C）。公式ドキュメントではつながる条件がそろっていて、残る確認はデプロイして1回つなぐことだけです。
 
 ## 公式に分かったこと
 
@@ -10,23 +10,23 @@
 | 戻り先URL | `https://claude.ai/api/mcp/auth_callback`（Web・デスクトップ・モバイル共通） | 同上 |
 | 最初の応答 | 未認証には401と、認証の案内（resource_metadata）を返す | 同上 |
 | その他 | PKCE（S256）必須。tokenはフォーム形式で受ける。応答は10秒以内 | 同上 |
-| Cloudflare側 | workers-oauth-provider がDCRを持ち、付与とトークンをKVに保存。GitHubでログインする例がある | [認可の解説](https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/)、[リモートMCPの紹介](https://blog.cloudflare.com/remote-model-context-protocol-servers-mcp/)、[リモートMCPの手引き](https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/)、[npm](https://www.npmjs.com/package/@cloudflare/workers-oauth-provider) |
+| Cloudflare側 | workers-oauth-provider がDCRを持ち、付与とトークンをKVに保存。Accessでログインする例がある | [認可の解説](https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/)、[リモートMCPの紹介](https://blog.cloudflare.com/remote-model-context-protocol-servers-mcp/)、[リモートMCPの手引き](https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/)、[AccessでMCPを守る](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/secure-mcp-servers/)、[npm](https://www.npmjs.com/package/@cloudflare/workers-oauth-provider) |
 
 つなぐときの流れは[詳細設計の認証](spec.md#7-認証)と同じです。
 
 ## 手順
 
-どれも自分のCloudflareとGitHubのアカウントで、本人が実行します。[`cf`](https://github.com/cloudflare/cf)（CloudflareのCLI）を使い、Node.js 22.19以上が要ります。
+自分のCloudflareのアカウントで、本人が実行します。[`cf`](https://github.com/cloudflare/cf)（CloudflareのCLI）を使い、Node.js 22.19以上が要ります。
 
 `<サブドメイン>` は自分の workers.dev の名前で、Cloudflareの画面の Workers & Pages に出ます。
 
 ### 1. テンプレートを写してログインする
 
-CloudflareのGitHubログイン付きの例をそのまま使います。
+CloudflareのAccessログイン付きの例をそのまま使います。
 
 ```bash
 git clone --depth 1 https://github.com/cloudflare/ai.git
-cp -r ai/demos/remote-mcp-github-oauth curio-mcp-test
+cp -r ai/demos/remote-mcp-cf-access curio-mcp-test
 cd curio-mcp-test
 npm install
 npx cf@latest auth login
@@ -37,7 +37,7 @@ npx cf@latest kv namespaces create --title curio-mcp-test   # 出た id を次�
 
 テンプレートはまだ `wrangler.jsonc` で書かれているので、次の3か所を直してから変換します。
 
-- `MCP_RESOURCE` を `https://mcp-github-oauth.<サブドメイン>.workers.dev/mcp` にする。違うとトークンが通らない
+- `MCP_RESOURCE` を `https://mcp-access-oauth.<サブドメイン>.workers.dev/mcp` にする。違うとトークンが通らない
 - `<Add-KV-ID>` を、1で出た id にする
 - `"dev": { "port": 8788 },` を消す。残すと変換が途中で止まる
 
@@ -46,41 +46,45 @@ npx cf@latest migrate   # cloudflare.config.ts ができる
 npm install
 ```
 
-### 3. 本人だけ通す
+### 3. Accessのアプリを作り、本人だけ通す
 
-`src/github-handler.ts` の `/callback` で、`const { login, name, email } = user.data;` のすぐ下に足します。
+[Cloudflareの画面](https://dash.cloudflare.com/)の Zero Trust で作ります。初めてなら、先にZero Trustの組織を作ります。
 
-```ts
-if (login !== "<自分のGitHubログイン名>") return c.text("Forbidden", 403);
-```
+1. Integrations → Identity providers で、ログイン方法を確かめる。新しい組織には、Cloudflareアカウントでのログインが最初から入っている。メールに届く番号でログインするなら One-time PIN を足す
+2. Access controls → Applications → Create new application → SaaS application で、認証の方式を OIDC にして足す
+3. Redirect URLs に `https://mcp-access-oauth.<サブドメイン>.workers.dev/callback` を入れる
+4. ポリシーは Allow を1つだけにし、自分のメールアドレスを指定する
+5. Client ID、Client secret、Token endpoint、Authorization endpoint、Key endpoint を控える
 
-### 4. GitHubでOAuth Appを作る
+### 4. シークレットを付けてデプロイする
 
-GitHubの Settings → Developer settings → OAuth Apps で作り、Client IDとClient secretを控えます。
-
-- Homepage URL: `https://mcp-github-oauth.<サブドメイン>.workers.dev`
-- Authorization callback URL: `https://mcp-github-oauth.<サブドメイン>.workers.dev/callback`
-
-### 5. シークレットを付けてデプロイする
+`.env.deploy` を作り、控えた値を書きます。
 
 ```bash
-echo "COOKIE_ENCRYPTION_KEY=$(openssl rand -hex 32)" > .env.deploy
-# .env.deploy をエディターで開き、GITHUB_CLIENT_ID=… と GITHUB_CLIENT_SECRET=… の行を足す
+ACCESS_CLIENT_ID=<Client ID>
+ACCESS_CLIENT_SECRET=<Client secret>
+ACCESS_TOKEN_URL=<Token endpoint>
+ACCESS_AUTHORIZATION_URL=<Authorization endpoint>
+ACCESS_JWKS_URL=<Key endpoint>
+```
+
+```bash
+echo "COOKIE_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> .env.deploy
 npx cf deploy --dry-run --secrets-file .env.deploy   # 送らずに確かめる
 npx cf deploy --secrets-file .env.deploy
 rm .env.deploy
 ```
 
-### 6. claude.aiでつなぐ
+### 5. claude.aiでつなぐ
 
-設定のコネクタからカスタムコネクタを足し、`MCP_RESOURCE` と同じURLを入れます。GitHubで承認してclaude.aiに戻ったら、チャットで `add` ツールを使って足し算を頼みます。
+設定のコネクタからカスタムコネクタを足し、`MCP_RESOURCE` と同じURLを入れます。Accessの画面でログインしてclaude.aiに戻ったら、チャットで `add` ツールを使って足し算を頼みます。
 
-### 7. 片付け
+### 6. 片付け
 
-claude.aiのコネクタとGitHubのOAuth Appは、それぞれの画面で消します。
+claude.aiのコネクタとAccessのアプリは、それぞれの画面で消します。
 
 ```bash
-npx cf workers delete mcp-github-oauth
+npx cf workers delete mcp-access-oauth
 npx cf kv namespaces delete <1で出た id>
 ```
 
@@ -88,9 +92,9 @@ npx cf kv namespaces delete <1で出た id>
 
 | 見ること | 良い結果 | 困る結果 |
 | --- | --- | --- |
-| 接続 | GitHubで承認したあとclaude.aiに戻り、接続済みになる | 「Couldn’t reach the MCP server」「Authorization with the MCP server failed」 |
+| 接続 | Accessでログインしたあとclaude.aiに戻り、接続済みになる | 「Couldn’t reach the MCP server」「Authorization with the MCP server failed」 |
 | ツール | チャットからツールが呼べる | 一覧に出ない |
-| 本人だけ | 別のGitHubアカウントは403で入れない | 入れてしまう |
+| 本人だけ | 別のメールアドレスは、Accessの画面で断られる | 入れてしまう |
 | スマホ | Claudeアプリからも同じコネクタが使える | スマホだけ使えない |
 | チャンネルと定期タスク | ideaチャンネルや定期タスクのClaudeからも呼べる | 普通のチャットでしか使えない |
 

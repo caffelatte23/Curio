@@ -121,11 +121,11 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 #### v0.2-C コネクタの確認（v0.3.0の前に済ませる）
 
-目的: サーバーを作る前に、いちばん重い部分が動くかを確かめる。完了条件: claude.aiのカスタムコネクタが、GitHubログインのOAuthでテンプレートのサーバーにつながる。アプリの作業とは関係ないので、v0.2-A・Bと並べて進めてよい。
+目的: サーバーを作る前に、いちばん重い部分が動くかを確かめる。完了条件: claude.aiのカスタムコネクタが、Cloudflare AccessでログインするOAuthでテンプレートのサーバーにつながる。アプリの作業とは関係ないので、v0.2-A・Bと並べて進めてよい。
 
 **v0.2-C1 手元で試す**
 
-- v0.2-C1-1 [コネクタの確認](connector-check.md)の手順で、CloudflareのGitHubログイン用テンプレートを自分のアカウントにデプロイし、claude.aiのコネクタに足してつなぐ `human` `重要`
+- v0.2-C1-1 [コネクタの確認](connector-check.md)の手順で、CloudflareのAccessログイン用テンプレートを自分のアカウントにデプロイし、claude.aiのコネクタに足してつなぐ `human` `重要`
 - v0.2-C1-2 つながらなかったら、詰まった所を書いて、v0.3.0の作りを決め直す `human` `review` `重要`
 - v0.2-C1-3 試したサーバーとコネクタを消す `human`
 
@@ -137,7 +137,7 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 ### v0.3.0 サーバーとコネクタ
 
-ゴール: ideaチャンネルのClaudeが、コネクタで add_ideas を呼んで案を入れ、list_items で読める。自分以外のGitHubアカウントでは通らない。アプリはまだサーバーにつながない。
+ゴール: ideaチャンネルのClaudeが、コネクタで add_ideas を呼んで案を入れ、list_items で読める。自分以外のメールアドレスでは通らない。アプリはまだサーバーにつながない。
 
 #### v0.3-A Workerの骨組み
 
@@ -152,11 +152,11 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 #### v0.3-B OAuthとMCPツール
 
-目的: 許したログイン名だけが、2つのツールを詳細設計どおりに使える。完了条件: 許していないログイン名では通らないテストと、2つのツールの入出力のテストが通る。
+目的: 許したメールアドレスだけが、2つのツールを詳細設計どおりに使える。完了条件: 許していないメールアドレスでは通らないテストと、2つのツールの入出力のテストが通る。
 
 **v0.3-B1 OAuth**
 
-- v0.3-B1-1 workers-oauth-provider で /authorize・/callback・/token・/register を通し、GitHubのログイン名が ALLOWED_GITHUB_LOGIN のときだけ通す `ai` `重要` `review`
+- v0.3-B1-1 workers-oauth-provider で /authorize・/callback・/token・/register を通し、Cloudflare Accessで確かめたメールアドレスが ALLOWED_EMAIL のときだけ通す `ai` `重要` `review`
 
 **v0.3-B2 ツール**
 
@@ -170,8 +170,8 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 **v0.3-C1 Cloudflareとclaude.ai**
 
-- v0.3-C1-1 GitHubのOAuthアプリを作り、client idとsecretを用意する `human` `重要`
-- v0.3-C1-2 CloudflareにD1とKVを作り、シークレット（GITHUB_CLIENT_ID・GITHUB_CLIENT_SECRET・COOKIE_ENCRYPTION_KEY・APP_TOKEN）と ALLOWED_GITHUB_LOGIN を入れる `human` `重要`
+- v0.3-C1-1 Zero TrustにAccess for SaaSのアプリと、自分だけ通すポリシーを作る `human` `重要`
+- v0.3-C1-2 CloudflareにD1とKVを作り、[詳細設計](spec.md)の表にあるシークレットを入れる `human` `重要`
 - v0.3-C1-3 cf でのデプロイ手順をスクリプトにし、mainへのpushで出す `ai` `重要` `review`
 - v0.3-C1-4 claude.aiにカスタムコネクタとして足し、ideaチャンネルで使えるようにする `human`
 
@@ -179,7 +179,7 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 - ideaチャンネルで「3件足して」と頼むと add_ideas で入り、list_items で読める
 - 同じ題をもう一度足すと rejected になる
-- 別のGitHubアカウントではつながらない `review`
+- 別のメールアドレスではつながらない `review`
 
 ### v0.4.0 同期と届いた案
 
