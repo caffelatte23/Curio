@@ -16,42 +16,72 @@
 
 ## 手順
 
-どれも自分のCloudflareとGitHubのアカウントで、本人が実行します。テンプレート名は未確認で、KVとシークレットの名前はテンプレートのREADMEで確かめます。
+どれも自分のCloudflareとGitHubのアカウントで、本人が実行します。[`cf`](https://github.com/cloudflare/cf)（CloudflareのCLI）を使い、Node.js 22.19以上が要ります。
 
-1. **テンプレートから作る：** CloudflareのGitHubログイン付きの例をそのまま使います。
-2. **GitHubでOAuth Appを作る：** Homepage URL と Authorization callback URL に、WorkerのURLとその /callback を入れます。
-3. **KVとシークレット：** KVを作って wrangler.jsonc に書き、GitHubのClient ID・SecretとCookie用の鍵をシークレットに入れます。
-4. **デプロイする。**
-5. **claude.aiでカスタムコネクタを追加：** 設定のコネクタから、WorkerのMCPのURL（末尾は /mcp か /sse、テンプレート次第）を入れます。
-6. **つなぐ：** GitHubのログイン画面で承認し、claude.aiに戻ったら、チャットでテンプレートのツールを呼んでもらいます。
-7. **本人だけ通す：** /callback で受け取ったログイン名を許可リストと比べる処理を足し、別のGitHubアカウントでは入れないことを確かめます。
-8. **片付け：** Worker、KV、GitHubのOAuth Appを消します。
+`<サブドメイン>` は自分の workers.dev の名前で、Cloudflareの画面の Workers & Pages に出ます。
+
+### 1. テンプレートを写してログインする
+
+CloudflareのGitHubログイン付きの例をそのまま使います。
 
 ```bash
-# 1. テンプレートから作る
-npm create cloudflare@latest -- curio-mcp-test --template=cloudflare/ai/demos/remote-mcp-github-oauth
+git clone --depth 1 https://github.com/cloudflare/ai.git
+cp -r ai/demos/remote-mcp-github-oauth curio-mcp-test
 cd curio-mcp-test
-
-# 3. KVとシークレット
-npx wrangler kv namespace create OAUTH_KV
-npx wrangler secret put GITHUB_CLIENT_ID
-npx wrangler secret put GITHUB_CLIENT_SECRET
-openssl rand -hex 32   # 出た値を次で貼る
-npx wrangler secret put COOKIE_ENCRYPTION_KEY
-
-# 4. デプロイ
-npx wrangler deploy
-
-# 8. 片付け
-npx wrangler delete
+npm install
+npx cf@latest auth login
+npx cf@latest kv namespaces create --title curio-mcp-test   # 出た id を次で使う
 ```
 
+### 2. 設定を書いて、cfの形に変える
+
+テンプレートはまだ `wrangler.jsonc` で書かれているので、次の3か所を直してから変換します。
+
+- `MCP_RESOURCE` を `https://mcp-github-oauth.<サブドメイン>.workers.dev/mcp` にする。違うとトークンが通らない
+- `<Add-KV-ID>` を、1で出た id にする
+- `"dev": { "port": 8788 },` を消す。残すと変換が途中で止まる
+
+```bash
+npx cf@latest migrate   # cloudflare.config.ts ができる
+npm install
+```
+
+### 3. 本人だけ通す
+
+`src/github-handler.ts` の `/callback` で、`const { login, name, email } = user.data;` のすぐ下に足します。
+
 ```ts
-// 7. /callback でGitHubのユーザー情報を取った直後に足す
-const ALLOWED_LOGINS = new Set(["<自分のGitHubログイン名>"]);
-if (!ALLOWED_LOGINS.has(login)) {
-  return new Response("Forbidden", { status: 403 });
-}
+if (login !== "<自分のGitHubログイン名>") return c.text("Forbidden", 403);
+```
+
+### 4. GitHubでOAuth Appを作る
+
+GitHubの Settings → Developer settings → OAuth Apps で作り、Client IDとClient secretを控えます。
+
+- Homepage URL: `https://mcp-github-oauth.<サブドメイン>.workers.dev`
+- Authorization callback URL: `https://mcp-github-oauth.<サブドメイン>.workers.dev/callback`
+
+### 5. シークレットを付けてデプロイする
+
+```bash
+echo "COOKIE_ENCRYPTION_KEY=$(openssl rand -hex 32)" > .env.deploy
+# .env.deploy をエディターで開き、GITHUB_CLIENT_ID=… と GITHUB_CLIENT_SECRET=… の行を足す
+npx cf deploy --dry-run --secrets-file .env.deploy   # 送らずに確かめる
+npx cf deploy --secrets-file .env.deploy
+rm .env.deploy
+```
+
+### 6. claude.aiでつなぐ
+
+設定のコネクタからカスタムコネクタを足し、`MCP_RESOURCE` と同じURLを入れます。GitHubで承認してclaude.aiに戻ったら、チャットで `add` ツールを使って足し算を頼みます。
+
+### 7. 片付け
+
+claude.aiのコネクタとGitHubのOAuth Appは、それぞれの画面で消します。
+
+```bash
+npx cf workers delete mcp-github-oauth
+npx cf kv namespaces delete <1で出た id>
 ```
 
 ## 見るところ
