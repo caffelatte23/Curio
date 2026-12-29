@@ -50,11 +50,23 @@ npm install
 
 [Cloudflareの画面](https://dash.cloudflare.com/)の Zero Trust で作ります。初めてなら、先にZero Trustの組織を作ります。
 
-1. Integrations → Identity providers で、ログイン方法を確かめる。新しい組織には、Cloudflareアカウントでのログインが最初から入っている。メールに届く番号でログインするなら One-time PIN を足す
+1. Integrations → Identity providers で、下の表のログイン方法を足す
 2. Access controls → Applications → Create new application → SaaS application で、認証の方式を OIDC にして足す
 3. Redirect URLs に `https://mcp-access-oauth.<サブドメイン>.workers.dev/callback` を入れる
 4. ポリシーは Allow を1つだけにし、自分のメールアドレスを指定する
 5. Client ID、Client secret、Token endpoint、Authorization endpoint、Key endpoint を控える
+
+ログイン方法は組織で1回だけ設定し、Accessを使うほかのアプリでも使い回せます。まずCloudflareかOne-time PINでつながるかを見て、GoogleとGitHubはあとから足しても構いません。
+
+| ログイン方法 | 用意するもの |
+| --- | --- |
+| Cloudflare | なし。新しい組織には最初から入っている |
+| One-time PIN | なし。メールに番号が届く |
+| [Google](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) | Google CloudでOAuthクライアント（ウェブ アプリケーション）を作る |
+| [GitHub](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/github/) | GitHubでOAuth Appを作る。Accessに足したあと、Finish setup で許可する |
+
+- GoogleとGitHubに入れる戻り先のURLは `https://<チーム名>.cloudflareaccess.com/cdn-cgi/access/callback`。チーム名は Zero Trust → Settings に出る
+- 本人かどうかはメールアドレスで見るので、どの方法でも、ポリシーに書いた同じアドレスでログインする
 
 ### 4. シークレットを付けてデプロイする
 
@@ -81,7 +93,7 @@ rm .env.deploy
 
 ### 6. 片付け
 
-claude.aiのコネクタとAccessのアプリは、それぞれの画面で消します。
+claude.aiのコネクタとAccessのアプリは、それぞれの画面で消します。Zero Trustの組織とログイン方法は、v0.3やほかのアプリで使うので残します。
 
 ```bash
 npx cf workers delete mcp-access-oauth
