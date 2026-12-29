@@ -87,5 +87,5 @@ Duoとは、Duo側に外からプロジェクトを作る口ができてから�
 | 同期 | WorkManager、OkHttp、kotlinx.serialization | 呼ぶAPIは2つで、薄い自前の呼び出しで足りる |
 | 通知 | NotificationCompat | 届いた案があるときの知らせ |
 | サーバー | Cloudflare Workers（TypeScript）、D1、Agents SDK の McpAgent | 1人で使う規模に足り、認証のライブラリもそろう |
-| サーバーの認証 | workers-oauth-provider と GitHubログイン | コネクタが対応する認証に合わせる |
+| サーバーの認証 | workers-oauth-provider と Cloudflare Access（Access for SaaS） | コネクタが対応する認証に合わせ、ログインの確認もCloudflareの中で済ませる |
 | サーバーのデプロイ | cf | cf だけで通せるかは[コネクタの確認](connector-check.md)で一緒に見る |
