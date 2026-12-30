@@ -40,7 +40,11 @@ data class CurioColors(
     val noticeInk: Color,
     val covers: Covers,
     val cover: CoverLook,
-)
+) {
+    /** [accent] の真ん中の色。塗りつぶしや線など、1色で暖色を使う所に。 */
+    val warm: Color
+        get() = accent.stops[1].color
+}
 
 /** 案の表紙。分野ごとに変える。 */
 @Immutable

@@ -61,8 +61,7 @@ fun StateSteps(state: ItemState, modifier: Modifier = Modifier) {
 @Composable
 private fun Step(step: ItemState, current: ItemState, modifier: Modifier = Modifier) {
     val colors = CurioTheme.colors
-    val warm = colors.accent.stops[1].color
-    val lineColor = if (step < current) warm else colors.dash
+    val lineColor = if (step < current) colors.warm else colors.dash
     Column(
         modifier.drawBehind {
             if (step == STEPS.last()) return@drawBehind
@@ -74,19 +73,16 @@ private fun Step(step: ItemState, current: ItemState, modifier: Modifier = Modif
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Tiny),
     ) {
-        val halo = if (step == current) Modifier.background(warm.copy(alpha = 0.18f), CircleShape) else Modifier
+        val halo = if (step == current) Modifier.background(colors.warm.copy(alpha = 0.18f), CircleShape) else Modifier
         Box(halo.padding(Sizes.StepRing)) {
-            val dot = when {
-                step == current -> Modifier.background(colors.accent, CircleShape)
-
-                step < current -> Modifier.background(warm, CircleShape)
-
-                else -> Modifier.background(
-                    colors.surface,
-                    CircleShape,
-                ).border(Sizes.StepLine, colors.dash, CircleShape)
-            }
-            Box(dot.size(Sizes.StepDot))
+            val dot = Modifier.size(Sizes.StepDot)
+            Box(
+                when {
+                    step == current -> dot.background(colors.accent, CircleShape)
+                    step < current -> dot.background(colors.warm, CircleShape)
+                    else -> dot.background(colors.surface, CircleShape).border(Sizes.StepLine, colors.dash, CircleShape)
+                },
+            )
         }
         Text(
             stringResource(step.label),

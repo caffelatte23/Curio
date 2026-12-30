@@ -153,7 +153,7 @@ fun BackScaffold(
 /** 後ろの [Backdrop] をそのまま見せる、上のバーの色。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun clearTopBar(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+private fun clearTopBar(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
 
 @Composable
 fun EmptyMessage(text: String, modifier: Modifier = Modifier) {

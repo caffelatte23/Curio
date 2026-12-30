@@ -4,12 +4,9 @@ package io.github.caffelatte23.curio.item
 data class ItemChange(val before: ItemEntity, val after: ItemEntity) {
     /** この変更で変わった項目だけを、[current] の上で元に戻す。そのあとまた変わった項目には触らない。 */
     fun revert(current: ItemEntity): ItemEntity {
-        fun <T> pick(value: (ItemEntity) -> T): T = if (value(current) ==
-            value(after)
-        ) {
-            value(before)
-        } else {
-            value(current)
+        fun <T> pick(value: (ItemEntity) -> T): T {
+            val latest = value(current)
+            return if (latest == value(after)) value(before) else latest
         }
         val sameState = current.state == after.state
         return current.copy(

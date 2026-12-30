@@ -66,7 +66,7 @@ private fun CurioColors.toMaterial(): ColorScheme {
         secondaryContainer = selected,
         onSecondaryContainer = ink,
         // 右下のボタン
-        primaryContainer = accent.stops[1].color,
+        primaryContainer = warm,
         onPrimaryContainer = onAccent,
         background = background,
         onBackground = ink,
