@@ -1,3 +1,24 @@
+buildscript {
+    // ビルドの道具が引く古い版に既知の脆弱性があるので、直った版にそろえる。上流が上げたら消す。アプリには入らない
+    val patchedTools =
+        listOf(
+            "ch.qos.logback:logback-classic:1.5.34",
+            "ch.qos.logback:logback-core:1.5.34",
+            "com.google.guava:guava:33.7.2-jre",
+            "org.apache.commons:commons-lang3:3.18.0",
+            "org.apache.httpcomponents:httpclient:4.5.14",
+            "org.bitbucket.b_c:jose4j:0.9.6",
+            "org.bouncycastle:bcpkix-jdk18on:1.85",
+            "org.bouncycastle:bcprov-jdk18on:1.85",
+            "org.bouncycastle:bcutil-jdk18on:1.85",
+            "org.jdom:jdom2:2.0.6.1",
+        )
+    configurations.classpath { resolutionStrategy.force(patchedTools) }
+    allprojects {
+        configurations.configureEach { resolutionStrategy.force(patchedTools) }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
