@@ -26,6 +26,16 @@ android {
         }
     }
 
+    buildTypes {
+        release {
+            // 端末に入れるのはこれ。デバッグ版より小さく、動きも軽い
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     lint {
         warningsAsErrors = true
         // 新しい版が出ただけでCIが落ちないようにする

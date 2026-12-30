@@ -18,7 +18,9 @@ python3 scripts/check.py   # ビルドのいらない検査
 
 日本語のテスト名を使うので、Linuxのロケールは UTF-8（例：`LC_ALL=C.UTF-8`）にする。
 
-CIはこの2つの検査と同じもの。APKは、CIの成果物 `curio-debug` か `app/build/outputs/apk/debug/` にある。
+CIはこの2つの検査と同じもの。
+
+端末には、不要なコードを削った軽いAPKを入れる。`develop` のCIの成果物 `curio` にあり、手元では `./gradlew :app:assembleRelease` で `app/build/outputs/apk/release/` にできる。PRのCIは、時間を縮めるためデバッグ版（`curio-debug`）だけを作る。
 
 CIのAPKを上書きで入れ続けるには、署名の鍵をそろえる。鍵を1つ作って `app/debug.keystore` に置き（gitの対象外）、同じものをリポジトリのシークレット `DEBUG_KEYSTORE_BASE64` に入れる。入れないうちは実行ごとに鍵が変わり、入れ直すと端末のデータが消える。
 
