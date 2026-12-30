@@ -1,6 +1,6 @@
 buildscript {
     // ビルドの道具が引く古い版に既知の脆弱性があるので、直った版にそろえる。上流が上げたら消す。アプリには入らない
-    val patchedTools by extra(
+    val patchedTools =
         listOf(
             "ch.qos.logback:logback-classic:1.5.34",
             "ch.qos.logback:logback-core:1.5.34",
@@ -12,9 +12,11 @@ buildscript {
             "org.bouncycastle:bcprov-jdk18on:1.85",
             "org.bouncycastle:bcutil-jdk18on:1.85",
             "org.jdom:jdom2:2.0.6.1",
-        ),
-    )
+        )
     configurations.classpath { resolutionStrategy.force(patchedTools) }
+    allprojects {
+        configurations.configureEach { resolutionStrategy.force(patchedTools) }
+    }
 }
 
 plugins {
@@ -24,11 +26,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
-}
-
-val patchedTools: List<String> by extra
-allprojects {
-    configurations.configureEach { resolutionStrategy.force(patchedTools) }
 }
 
 val ktlint: Configuration by configurations.creating
