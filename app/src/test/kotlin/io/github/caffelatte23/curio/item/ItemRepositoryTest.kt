@@ -81,13 +81,14 @@ class ItemRepositoryTest {
     }
 
     @Test
-    fun `中身が変わらなければ、updatedAt も進まない`() = runBlocking {
+    fun `中身が変わらなければ、updatedAt も進まず、書き込みもしない`() = runBlocking {
         val item = repository.add(ItemSource.Manual, ItemDraft("題"))
         now = T0.plusSeconds(1)
 
         repository.change(item.id) { it.copy(note = it.note) }
 
         assertEquals(item, dao.findById(item.id))
+        assertEquals(0, dao.updates)
     }
 
     @Test
@@ -105,6 +106,8 @@ class ItemRepositoryTest {
 
 private class FakeItemDao : ItemDao {
     private val items = mutableMapOf<String, ItemEntity>()
+    var updates = 0
+        private set
 
     override suspend fun findById(id: String) = items[id]
 
@@ -113,6 +116,7 @@ private class FakeItemDao : ItemDao {
     }
 
     override suspend fun update(item: ItemEntity) {
+        updates++
         checkNotNull(items.replace(item.id, item))
     }
 

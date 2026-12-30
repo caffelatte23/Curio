@@ -39,6 +39,11 @@ kotlin {
     }
 }
 
+composeCompiler {
+    // 変わらない型だと伝え、同じ中身の案を描き直さないようにする
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 room3 {
     schemaDirectory("$projectDir/schemas")
 }

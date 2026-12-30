@@ -30,7 +30,8 @@ interface ItemDao {
     suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemChange {
         val before = checkNotNull(findById(id)) { "案がない: $id" }
         val after = transform(before)
-        update(after)
+        // 書くと、見えている一覧がすべて読み直しになる
+        if (after != before) update(after)
         return ItemChange(before, after)
     }
 }
