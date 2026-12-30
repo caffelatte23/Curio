@@ -55,7 +55,6 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.room.runtime)
     implementation(libs.serialization.core)
-    implementation(libs.work.runtime)
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
