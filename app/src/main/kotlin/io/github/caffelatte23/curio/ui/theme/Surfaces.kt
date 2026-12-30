@@ -40,7 +40,7 @@ fun Modifier.accentSurface(shape: Shape): Modifier {
 /** 書きとめた文の面。[accentSurface] と同じ暖色を薄く敷く。 */
 @Composable
 fun Modifier.noteSurface(shape: Shape): Modifier {
-    val tint = CurioTheme.colors.accent.stops[1].color
+    val tint = CurioTheme.colors.warm
     return clip(shape).background(tint.copy(alpha = 0.10f)).border(Sizes.Hairline, tint.copy(alpha = 0.35f), shape)
 }
 
@@ -54,9 +54,9 @@ fun Modifier.coverSurface(cover: Cover, shape: Shape): Modifier = clip(shape)
 /** 表紙の上の小さい札。どの表紙でも白い字が読めるように暗くする。 */
 fun Modifier.coverBadge(shape: Shape): Modifier = clip(shape).background(Color.Black.copy(alpha = 0.3f))
 
-/** 選んだものや書きとめた文に、薄く敷く暖色。 */
+/** 選んだものに薄く敷く暖色。 */
 @Composable
-fun accentTint(): Color = CurioTheme.colors.accent.stops[1].color.copy(alpha = 0.16f)
+fun accentTint(): Color = CurioTheme.colors.warm.copy(alpha = 0.16f)
 
 /** 止まった案の知らせの面。暖色の操作と混ざらない色にする。 */
 @Composable

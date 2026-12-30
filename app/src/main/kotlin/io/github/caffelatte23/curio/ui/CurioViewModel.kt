@@ -10,18 +10,16 @@ import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemRepository
 import io.github.caffelatte23.curio.item.ItemSource
 import io.github.caffelatte23.curio.item.ItemState
+import io.github.caffelatte23.curio.item.launchWrite
 import io.github.caffelatte23.curio.item.moveTo
 import io.github.caffelatte23.curio.ui.theme.ThemeSetting
 import io.github.caffelatte23.curio.ui.theme.ThemeStore
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** 操作のあとの知らせ。[undo] があれば取り消せる。 */
 data class Notice(@param:StringRes val text: Int, val title: String, val undo: ItemChange? = null)
@@ -48,26 +46,26 @@ class CurioViewModel(
     val onboarded: Flow<Boolean> = onboardingStore.finished
 
     fun finishOnboarding() {
-        write { onboardingStore.finish() }
+        launchWrite { onboardingStore.finish() }
     }
 
     val theme: Flow<ThemeSetting> = themeStore.setting
 
     fun saveTheme(setting: ThemeSetting) {
-        write { themeStore.save(setting) }
+        launchWrite { themeStore.save(setting) }
     }
 
     fun item(id: String): Flow<ItemEntity?> = repository.observe(id)
 
     fun add(draft: ItemDraft) {
-        write {
+        launchWrite {
             val item = repository.add(ItemSource.Manual, draft)
             noticeChannel.send(Notice(R.string.notice_added, item.title))
         }
     }
 
     fun move(item: ItemEntity, target: ItemState) {
-        write {
+        launchWrite {
             // 続けて押されて、もう移ったあとなら何もしない
             val change = repository.change(item.id) { if (it.state == item.state) it.moveTo(target) else it }
             if (change.before != change.after) noticeChannel.send(Notice(target.noticeText, item.title, change))
@@ -75,16 +73,11 @@ class CurioViewModel(
     }
 
     fun edit(id: String, transform: (ItemEntity) -> ItemEntity) {
-        write { repository.change(id, transform) }
+        launchWrite { repository.change(id, transform) }
     }
 
     fun undo(change: ItemChange) {
-        write { repository.undo(change) }
-    }
-
-    /** 書き始めたら、アプリを閉じられても最後まで書く。 */
-    private fun write(block: suspend () -> Unit) {
-        viewModelScope.launch { withContext(NonCancellable) { block() } }
+        launchWrite { repository.undo(change) }
     }
 
     private fun Flow<List<ItemEntity>>.asState(): StateFlow<List<ItemEntity>?> =

@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,7 +48,8 @@ import io.github.caffelatte23.curio.ui.theme.glassCard
 import io.github.caffelatte23.curio.ui.theme.noticeCard
 import java.time.Instant
 
-private const val BAR_COUNT = 4
+/** 進行中で通る状態。見出しの順と、カードの棒の数になる。 */
+private val STEPS = ItemState.entries.filter { it.isInProgress }
 
 /** 進行中を状態ごとに並べる。[items] が null のあいだは読み込み中。 */
 @Composable
@@ -64,9 +66,9 @@ fun ProgressList(
         EmptyMessage(stringResource(R.string.progress_empty), modifier.padding(contentPadding))
         return
     }
-    val (inProgress, done) = items.partition { it.state.isInProgress }
+    val stale = remember(items, now) { items.filter { it.isStale(now) } }
+    val byState = remember(items) { items.groupBy { it.state } }
     var doneOpen by rememberSaveable { mutableStateOf(false) }
-    val steps = ItemState.entries.filter { it.isInProgress }
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -77,17 +79,17 @@ fun ProgressList(
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        items(inProgress.filter { it.isStale(now) }, key = { "stale-${it.id}" }) { item ->
+        items(stale, key = { "stale-${it.id}" }) { item ->
             StaleCard(item, now, onReturnToBox = { onReturnToBox(item) })
         }
-        inProgress.groupBy { it.state }.toSortedMap().forEach { (state, group) ->
-            val step = steps.indexOf(state)
+        STEPS.forEachIndexed { step, state ->
+            val group = byState[state] ?: return@forEachIndexed
             item(key = state.name) { GroupTitle(state, step, group.size) }
             items(group, key = { it.id }) { item ->
                 ProgressCard(item, step + 1, movedText(item.idleDays(now)), onClick = { onItemClick(item) })
             }
         }
-        if (done.isNotEmpty()) {
+        byState[ItemState.Done]?.let { done ->
             item(key = ItemState.Done.name) { DoneToggle(done.size, doneOpen, onClick = { doneOpen = !doneOpen }) }
             if (doneOpen) {
                 items(done, key = { it.id }) { item -> DoneRow(item, onClick = { onItemClick(item) }) }
@@ -125,16 +127,14 @@ private fun ProgressCard(item: ItemEntity, filled: Int, moved: String, onClick: 
     ) {
         TitleAndDate(item.title, moved, FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Tiny)) {
-            // 棒は「形になった」までの4段
-            repeat(BAR_COUNT) { index ->
+            // 最後の1本は「形になった」の分
+            repeat(STEPS.size + 1) { index ->
                 val bar = Modifier.weight(1f).height(Sizes.Bar)
-                Box(
-                    if (index < filled) {
-                        bar.background(colors.accent, CircleShape)
-                    } else {
-                        bar.background(colors.dash, CircleShape)
-                    },
-                )
+                if (index < filled) {
+                    Box(bar.background(colors.accent, CircleShape))
+                } else {
+                    Box(bar.background(colors.dash, CircleShape))
+                }
             }
         }
     }
