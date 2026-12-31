@@ -48,7 +48,8 @@ jobs:
             if changed .github; then echo workflows=true; fi
             # この3つは、アプリのテストが図と表と色を読む
             if changed . ':!docs' ':!scripts' ':!server' ':!*.md' || changed docs/design.md docs/spec.md docs/screens/ThemeTokens.dc.html; then echo app=true; fi
-            if changed server .github; then echo server=true; fi
+            # サーバーのテストは、詳細設計のSQLを読む
+            if changed server .github docs/spec.md; then echo server=true; fi
           } >> "$GITHUB_OUTPUT"
 
       - name: ワークフローの検査
