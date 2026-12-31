@@ -20,7 +20,7 @@ Curio is a personal Android app for gathering ideas—both your own and proposal
 | Path | Description |
 | --- | --- |
 | `app/` | Android application (Kotlin, Jetpack Compose, Room) |
-| `server/` | Companion server planned for v0.3.0 (see [docs/plan.md](docs/plan.md)) |
+| `server/` | Companion server on Cloudflare Workers (TypeScript), in progress for v0.3.0 |
 | [docs/](docs/README.md) | Architecture, specifications, release plan, and screen designs |
 | `scripts/` | Lightweight static verification (`check.py`) |
 

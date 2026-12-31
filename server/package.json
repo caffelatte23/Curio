@@ -1,0 +1,24 @@
+{
+  "name": "curio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "ci": "biome ci . && cf build && tsc && vitest run",
+    "dev": "cf dev",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "cf": "1.4.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
+  }
+}

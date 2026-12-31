@@ -7,6 +7,7 @@ local.properties
 .DS_Store
 node_modules/
 .wrangler/
+.cloudflare/
 .dev.vars
 __pycache__/
 
