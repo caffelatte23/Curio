@@ -145,7 +145,7 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 **v0.3-A1 プロジェクトとD1**
 
-- v0.3-A1-1 server/ にWorkerのプロジェクトを作る（TypeScript、Vitestと @cloudflare/vitest-pool-workers） `ai` `重要`
+- v0.3-A1-1 server/ にWorkerのプロジェクトを作る（TypeScript、Vitestと @cloudflare/vitest-plugin） `ai` `重要`
 - v0.3-A1-2 D1の移行ファイルで items の表と索引を作る（詳細設計2章のSQL） `ai` `重要` `review`
 - v0.3-A1-3 title_key（NFKC・小文字・空白を詰める）と seq の採番を関数にし、テストする `ai` `重要`
 - v0.3-A1-4 CIでサーバーのテストも回す `ai`
