@@ -44,10 +44,12 @@ jobs:
           changed() {
             [ "$EVENT" = push ] || ! git diff --quiet HEAD^1 HEAD -- "$@"
           }
-          if changed .github; then echo workflows=true; fi >> "$GITHUB_OUTPUT"
-          # この3つは、アプリのテストが図と表と色を読む
-          if changed . ':!docs' ':!scripts' ':!server' ':!*.md' || changed docs/design.md docs/spec.md docs/screens/ThemeTokens.dc.html; then echo app=true; fi >> "$GITHUB_OUTPUT"
-          if changed server .github; then echo server=true; fi >> "$GITHUB_OUTPUT"
+          {
+            if changed .github; then echo workflows=true; fi
+            # この3つは、アプリのテストが図と表と色を読む
+            if changed . ':!docs' ':!scripts' ':!server' ':!*.md' || changed docs/design.md docs/spec.md docs/screens/ThemeTokens.dc.html; then echo app=true; fi
+            if changed server .github; then echo server=true; fi
+          } >> "$GITHUB_OUTPUT"
 
       - name: ワークフローの検査
         if: steps.changed.outputs.workflows
