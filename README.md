@@ -40,7 +40,7 @@ python3 scripts/check.py   # Fast static checks (links, secrets, conventions)
 ./gradlew ktlintFormat     # Auto-format Kotlin source files
 ```
 
-GitHub Actions CI runs the same `scripts/check.py` and `./gradlew ci` checks.
+The server has its own checks (`npm run ci`); see [server/README.md](server/README.md). GitHub Actions CI runs the same commands, skipping the parts a pull request does not touch.
 
 ### Installing on a Device
 
