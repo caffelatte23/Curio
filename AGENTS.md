@@ -4,7 +4,7 @@
 - コミットの件名とPRのタイトルは Conventional Commits の形にし、終わりに計画の番号を付ける。例：`feat(app): 箱の一覧を足す (v0.1-C1-1)`
 - コミットとPRに `Co-Authored-By`、`Claude-Session`、セッションのURLを入れない。
 - PRは計画のタスク（Issue）1つにつき1本にする。ブランチ名も同じ種類で始め、番号を入れる。例：`feat/v0.1-c1-1-box-list`
-- PRの前に `python3 scripts/check.py` と `./gradlew ci` を通す。CIと同じ検査なので、手元で通してからpushする。
+- PRの前に `python3 scripts/check.py` と `./gradlew ci` を通す。サーバーを変えたら、`server/` で `npm run ci` も通す。CIと同じ検査なので、手元で通してからpushする。
 - 検査を無効にしたり、テストを飛ばしたりして通さない。
 - リポジトリは公開。鍵・トークン・個人の情報は、コードにも文書にもコミットにも入れない。
 - 決まりを足すときは、機械で調べられるなら文章ではなくコードにする。書式はktlint、AndroidとComposeはLint、文書と構成は `scripts/check.py`。
