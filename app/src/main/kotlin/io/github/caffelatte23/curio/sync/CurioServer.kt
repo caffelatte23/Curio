@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 private const val TIMEOUT_MILLIS = 30_000
@@ -17,36 +18,41 @@ private const val TIMEOUT_MILLIS = 30_000
 class WrongTokenException : IOException("トークンが合わない")
 
 /** サーバーのアプリ用API。形は docs/spec.md の4章。つながらないときは [IOException] を投げる。 */
-class CurioServer(private val url: String, private val token: String) {
+class CurioServer(private val connection: Connection) {
     /** 変更を送る。結果は送った順に並ぶ。 */
-    suspend fun send(payloads: List<String>): List<SendResult> = JSON.decodeFromString<SendResponse>(
-        request("/api/changes", body = payloads.joinToString(",", """{"changes":[""", "]}")),
-    ).results.map { it.result }
+    suspend fun send(payloads: List<String>): List<SendResult> =
+        request<SendResponse>("/api/changes", body = payloads.joinToString(",", """{"changes":[""", "]}"))
+            .results.map { it.result }
 
     /** 番号が [after] より大きい案を、番号の小さい順に受け取る。 */
-    suspend fun receive(after: Long, limit: Int = 500): ReceivedPage =
-        JSON.decodeFromString(request("/api/sync?after=$after&limit=$limit"))
+    suspend fun receive(after: Long, limit: Int = 500): ReceivedPage = request("/api/sync?after=$after&limit=$limit")
 
-    private suspend fun request(path: String, body: String? = null): String = withContext(Dispatchers.IO) {
-        val connection = URL(url.trimEnd('/') + path).openConnection() as HttpURLConnection
+    private suspend inline fun <reified T> request(path: String, body: String? = null): T = try {
+        JSON.decodeFromString<T>(requestText(path, body))
+    } catch (e: SerializationException) {
+        throw IOException("Curioのサーバーの答えではない: $path", e)
+    }
+
+    private suspend fun requestText(path: String, body: String?): String = withContext(Dispatchers.IO) {
+        val http = URL(connection.url + path).openConnection() as HttpURLConnection
         try {
-            connection.connectTimeout = TIMEOUT_MILLIS
-            connection.readTimeout = TIMEOUT_MILLIS
+            http.connectTimeout = TIMEOUT_MILLIS
+            http.readTimeout = TIMEOUT_MILLIS
             // ほかの場所へ送られて、トークンが渡らないようにする
-            connection.instanceFollowRedirects = false
-            connection.setRequestProperty("Authorization", "Bearer $token")
+            http.instanceFollowRedirects = false
+            http.setRequestProperty("Authorization", "Bearer ${connection.token}")
             if (body != null) {
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json")
-                connection.outputStream.use { it.write(body.toByteArray()) }
+                http.doOutput = true
+                http.setRequestProperty("Content-Type", "application/json")
+                http.outputStream.use { it.write(body.toByteArray()) }
             }
-            when (val status = connection.responseCode) {
-                HttpURLConnection.HTTP_OK -> connection.inputStream.use { it.readBytes().decodeToString() }
+            when (val status = http.responseCode) {
+                HttpURLConnection.HTTP_OK -> http.inputStream.use { it.readBytes().decodeToString() }
                 HttpURLConnection.HTTP_UNAUTHORIZED -> throw WrongTokenException()
                 else -> throw IOException("サーバーが $status を返した: $path")
             }
         } finally {
-            connection.disconnect()
+            http.disconnect()
         }
     }
 

@@ -32,6 +32,10 @@ object Sizes {
 
     /** 並べて1つを選ぶボタンの高さ。 */
     val Segment = 44.dp
+
+    /** 設定の1行と、きせかえの色の印。 */
+    val SettingLine = 56.dp
+    val Swatch = 18.dp
     val DashLength = 4.dp
     val AppMark = 30.dp
     val AppMarkIcon = 17.dp

@@ -12,12 +12,18 @@ import io.github.caffelatte23.curio.item.ItemSource
 import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.item.launchWrite
 import io.github.caffelatte23.curio.item.moveTo
+import io.github.caffelatte23.curio.sync.ConnectResult
+import io.github.caffelatte23.curio.sync.SyncStore
+import io.github.caffelatte23.curio.sync.tryConnect
 import io.github.caffelatte23.curio.ui.theme.ThemeSetting
 import io.github.caffelatte23.curio.ui.theme.ThemeStore
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 
@@ -29,6 +35,7 @@ class CurioViewModel(
     private val repository: ItemRepository,
     private val themeStore: ThemeStore,
     private val onboardingStore: OnboardingStore,
+    private val syncStore: SyncStore,
 ) : ViewModel() {
     val box = repository.observe(ItemState.Box).asState()
 
@@ -54,6 +61,17 @@ class CurioViewModel(
     fun saveTheme(setting: ThemeSetting) {
         launchWrite { themeStore.save(setting) }
     }
+
+    val server: Flow<ServerState> = combine(syncStore.connection, syncStore.status) { connection, status ->
+        ServerState(connected = connection != null, status)
+    }
+
+    /** つなぐ先のURL。まだつないでいなければ空。 */
+    val serverUrl: Flow<String> = syncStore.connection.map { it?.url.orEmpty() }
+
+    /** 確かめている間に画面が作り直されても、途中で止めない。 */
+    suspend fun connect(url: String, token: String): ConnectResult =
+        viewModelScope.async { syncStore.tryConnect(url, token) }.await()
 
     fun item(id: String): Flow<ItemEntity?> = repository.observe(id)
 

@@ -2,6 +2,7 @@ package io.github.caffelatte23.curio.ui
 
 import android.content.res.Resources
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,11 +66,10 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     onTabClick = backStack::switchTo,
                     snackbarHostState = snackbarHostState,
                     actions = {
-                        // 設定の画面ができたら（v0.4）、そこへ移す
-                        IconButton(onClick = { backStack.open(ThemeScreen) }) {
+                        IconButton(onClick = { backStack.open(SettingsScreen) }) {
                             Icon(
-                                painterResource(R.drawable.ic_theme),
-                                stringResource(R.string.theme),
+                                painterResource(R.drawable.ic_settings),
+                                stringResource(R.string.settings),
                                 tint = CurioTheme.colors.sub,
                             )
                         }
@@ -91,6 +91,40 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         onReturnToBox = { viewModel.move(it, ItemState.Box) },
                         contentPadding = padding,
                     )
+                }
+            }
+            entry<SettingsScreen> { screen ->
+                val server by viewModel.server.collectAsStateWithLifecycle(null)
+                val theme by viewModel.theme.collectAsStateWithLifecycle(null)
+                BackScaffold(stringResource(R.string.settings), {
+                    backStack.remove(screen)
+                }, snackbarHostState) { padding ->
+                    val (shownServer, shownTheme) = server to theme
+                    if (shownServer != null && shownTheme != null) {
+                        Settings(
+                            server = shownServer,
+                            theme = shownTheme.theme,
+                            now = rememberNow(),
+                            onConnectClick = { backStack.open(ConnectScreen) },
+                            onThemeClick = { backStack.open(ThemeScreen) },
+                            modifier = Modifier.padding(padding),
+                        )
+                    }
+                }
+            }
+            entry<ConnectScreen> { screen ->
+                val savedUrl by viewModel.serverUrl.collectAsStateWithLifecycle(null)
+                BackScaffold(stringResource(R.string.connect_title), {
+                    backStack.remove(screen)
+                }, snackbarHostState) { padding ->
+                    savedUrl?.let {
+                        ConnectServer(
+                            savedUrl = it,
+                            connect = viewModel::connect,
+                            onConnect = { backStack.remove(screen) },
+                            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+                        )
+                    }
                 }
             }
             entry<ThemeScreen> { screen ->
