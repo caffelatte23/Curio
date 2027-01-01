@@ -3,22 +3,28 @@ package io.github.caffelatte23.curio.item
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Rule
 import org.junit.Test
 
 class ItemRepositoryTest {
-    private val dao = FakeItemDao()
+    @get:Rule
+    val database = TestDatabase()
+
+    private val dao get() = database.dao
     private var now = T0
     private val clock = object : Clock() {
         override fun instant(): Instant = now
         override fun getZone() = ZoneOffset.UTC
         override fun withZone(zone: java.time.ZoneId?) = this
     }
-    private val repository = ItemRepository(dao, clock)
+    private val repository by lazy { ItemRepository(dao, clock) }
 
     @Test
     fun `自分の案は、番号なしで箱に入る`() = runBlocking {
@@ -81,14 +87,14 @@ class ItemRepositoryTest {
     }
 
     @Test
-    fun `中身が変わらなければ、updatedAt も進まず、書き込みもしない`() = runBlocking {
+    fun `中身が変わらなければ、updatedAt も進まず、送りもしない`() = runBlocking {
         val item = repository.add(ItemSource.Manual, ItemDraft("題"))
         now = T0.plusSeconds(1)
 
         repository.change(item.id) { it.copy(note = it.note) }
 
         assertEquals(item, dao.findById(item.id))
-        assertEquals(0, dao.updates)
+        assertEquals(1, queued().size)
     }
 
     @Test
@@ -102,25 +108,63 @@ class ItemRepositoryTest {
         assertEquals(T0.plusMillis(1), first.updatedAt)
         assertEquals(T0.plusMillis(2), second.updatedAt)
     }
-}
 
-private class FakeItemDao : ItemDao {
-    private val items = mutableMapOf<String, ItemEntity>()
-    var updates = 0
-        private set
+    @Test
+    fun `入れた案は、そのまま送る列に入る`() = runBlocking {
+        val item = repository.add(ItemSource.Share, ItemDraft("題", field = "CLI", size = ItemSize.Month))
 
-    override suspend fun findById(id: String) = items[id]
-
-    override suspend fun insert(item: ItemEntity) {
-        check(items.put(item.id, item) == null)
+        assertEquals(
+            listOf(
+                json(
+                    """
+                    {"op": "create", "item": {"id": "${item.id}", "source": "share", "title": "題", "line": "",
+                     "note": "", "field": "CLI", "size": "month", "state": "box", "wasStarted": false,
+                     "createdAt": "2026-12-28T00:00:00.000Z", "updatedAt": "2026-12-28T00:00:00.000Z"}}
+                    """,
+                ),
+            ),
+            queued(),
+        )
     }
 
-    override suspend fun update(item: ItemEntity) {
-        updates++
-        checkNotNull(items.replace(item.id, item))
+    @Test
+    fun `変えた項目だけが送る列に入り、取り消すと元に戻す変更が足される`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, ItemDraft("題", field = "CLI", size = ItemSize.Month))
+
+        val change = repository.change(item.id) {
+            it.copy(title = "題2", line = "一言", note = "メモ", field = null, size = null, state = ItemState.Started)
+        }
+        repository.undo(change)
+
+        assertEquals(
+            listOf(
+                json(
+                    """
+                    {"op": "update", "id": "${item.id}", "updatedAt": "2026-12-28T00:00:00.001Z", "set":
+                     {"title": "題2", "line": "一言", "note": "メモ", "field": null, "size": null, "state": "started"}}
+                    """,
+                ),
+                json(
+                    """
+                    {"op": "update", "id": "${item.id}", "updatedAt": "2026-12-28T00:00:00.002Z", "set":
+                     {"title": "題", "line": "", "note": "", "field": "CLI", "size": "month", "state": "box"}}
+                    """,
+                ),
+            ),
+            queued().drop(1),
+        )
     }
 
-    override fun observeByState(states: List<ItemState>): Flow<List<ItemEntity>> = error("使わない")
+    @Test
+    fun `箱に戻すと、一度着手した印も送る`() = runBlocking {
+        val item = repository.add(ItemSource.Manual, ItemDraft("題"))
+        repository.change(item.id) { it.moveTo(ItemState.Started) }
+        repository.change(item.id) { it.moveTo(ItemState.Box) }
 
-    override fun observeById(id: String): Flow<ItemEntity?> = error("使わない")
+        assertEquals(json("""{"state": "box", "wasStarted": true}"""), queued().last().getValue("set"))
+    }
+
+    private suspend fun queued(): List<JsonObject> = dao.queued(100).map { json(it.payload) }
+
+    private fun json(text: String) = Json.parseToJsonElement(text).jsonObject
 }

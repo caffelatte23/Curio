@@ -31,7 +31,7 @@ class ItemRepository(private val dao: ItemDao, private val clock: Clock = Clock.
             updatedAt = now,
             seq = null,
         )
-        dao.insert(item)
+        dao.add(item)
         return item
     }
 

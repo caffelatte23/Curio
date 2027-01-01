@@ -63,11 +63,7 @@ class MigrationTest {
             assertEquals("\"題\"", item.title)
             assertEquals(ItemSize.TwoWeekends, item.size)
 
-            val queued = BundledSQLiteDriver().open(file.path).use { connection ->
-                connection.prepare("SELECT itemId, payload FROM outbox ORDER BY localId").use { row ->
-                    buildList { while (row.step()) add(row.getText(0) to Json.parseToJsonElement(row.getText(1))) }
-                }
-            }
+            val queued = database.itemDao().queued(100).map { it.itemId to Json.parseToJsonElement(it.payload) }
             assertEquals(listOf("a", "b"), queued.map { it.first })
             assertEquals(
                 Json.parseToJsonElement(
