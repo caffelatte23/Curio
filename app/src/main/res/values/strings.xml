@@ -113,6 +113,9 @@
 
     <string name="onboarding_title">思いついた案も、\nClaudeの案も、ひとつの箱に</string>
     <string name="onboarding_lead">箱から選んで着手すると、形になるまでを「進行中」で見届けられます。</string>
+    <string name="onboarding_claude">Claudeから届く</string>
+    <string name="onboarding_claude_description">採用か見送りを選ぶだけ</string>
+    <string name="onboarding_connect">つないで始める</string>
     <string name="onboarding_manual">ひとことで入れる</string>
     <string name="onboarding_manual_description">題名と一言だけ</string>
     <string name="onboarding_share">共有で送る</string>
