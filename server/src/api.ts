@@ -1,9 +1,17 @@
+import { readSync } from "./sync";
+
 /** アプリ用の窓口。トークンが合わなければ、どのパスでも401だけを返す。 */
-export async function handleApi(request: Request, env: Pick<Env, "APP_TOKEN">): Promise<Response> {
+export async function handleApi(request: Request, env: Pick<Env, "APP_TOKEN" | "DB">): Promise<Response> {
   if (!(await hasAppToken(request, env.APP_TOKEN))) {
     return new Response(null, { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
   }
-  return new Response(null, { status: 404 });
+  const { pathname, searchParams } = new URL(request.url);
+  switch (`${request.method} ${pathname}`) {
+    case "GET /api/sync":
+      return readSync(searchParams, env.DB);
+    default:
+      return new Response(null, { status: 404 });
+  }
 }
 
 async function hasAppToken(request: Request, appToken: string) {

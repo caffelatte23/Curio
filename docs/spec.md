@@ -122,7 +122,7 @@ Claudeに渡すツールは2つです。説明文には「新しい案を出す�
 seq が after より大きい行を、seq の小さい順に返します。
 
 ```json
-{ "items": [ /* items の行をそのまま（camelCase） */ ],
+{ "items": [ /* items の行（camelCase、titleKey は除く） */ ],
   "lastSeq": 1234, "hasMore": false }
 ```
 
