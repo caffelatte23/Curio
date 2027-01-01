@@ -1,7 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-
-const State = z.enum(["proposed", "skipped", "box", "started", "designing", "building", "done"]);
+import { State } from "./items";
 
 const inputSchema = z.object({
   states: z

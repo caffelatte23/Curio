@@ -1,3 +1,8 @@
+import { z } from "zod";
+
+export const State = z.enum(["proposed", "skipped", "box", "started", "designing", "building", "done"]);
+export const Size = z.enum(["weekend", "two_weekends", "month"]);
+
 /**
  * 次の番号を求める式。書き込みと同じ文の中に入れ、番号が重ならないようにする。
  * 1つの文で2行以上を書くと、どの行も同じ番号になって弾かれる。

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { NEXT_SEQ, titleKey } from "./items";
+import { NEXT_SEQ, Size, titleKey } from "./items";
 import { newUlid } from "./ulid";
 
 const text = z.string().trim().min(1);
@@ -10,7 +10,7 @@ const Idea = z.object({
   title: text.max(60).describe("題名。60字まで"),
   line: text.max(200).describe("何を作るかの一言。200字まで"),
   field: text.optional().describe("分野。できれば CLI・バックエンド・モバイル・生活・デザイン のどれか"),
-  size: z.enum(["weekend", "two_weekends", "month"]).optional().describe("かかる長さ。週末1回・週末2回・1か月"),
+  size: Size.optional().describe("かかる長さ。週末1回・週末2回・1か月"),
   learn: list.describe("作ると学べること。3つまで"),
   steps: list.describe("最初の手順。3つまで"),
 });
