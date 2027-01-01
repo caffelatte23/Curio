@@ -19,7 +19,14 @@ export default defineConfig({
       config: true,
       miniflare: {
         d1Databases: { SPEC_DB: "spec" },
-        bindings: { MIGRATIONS: await readD1Migrations("migrations"), SPEC_QUERIES: specQueries() },
+        bindings: {
+          MIGRATIONS: await readD1Migrations("migrations"),
+          SPEC_QUERIES: specQueries(),
+          ACCESS_ISSUER: "https://team.test/oidc/curio",
+          ACCESS_CLIENT_ID: "access-client",
+          ACCESS_CLIENT_SECRET: "access-secret",
+          ALLOWED_EMAIL: "me@example.com",
+        },
       },
     })),
   ],

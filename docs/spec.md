@@ -32,8 +32,7 @@ flowchart LR
 | DB | D1 | 案の表 items |
 | OAUTH_KV | KV | OAuthの付与とトークン（ライブラリが使う） |
 | ACCESS_CLIENT_ID・ACCESS_CLIENT_SECRET | シークレット | Access for SaaS（OIDC）のアプリ |
-| ACCESS_AUTHORIZATION_URL・ACCESS_TOKEN_URL・ACCESS_JWKS_URL | シークレット | 同じアプリの、認可・トークン・公開鍵のURL |
-| COOKIE_ENCRYPTION_KEY | シークレット | 承認画面のCookieを暗号化する鍵 |
+| ACCESS_ISSUER | シークレット | 同じアプリの発行元（Issuer）。認可・トークン・公開鍵のURLは、この下に決まった名前で並ぶ |
 | ALLOWED_EMAIL | シークレット | 通すメールアドレス（本人のもの1つ）。リポジトリが公開なので、変数にしない |
 | APP_TOKEN | シークレット | アプリが送るトークン |
 
@@ -207,9 +206,9 @@ data class OutboxEntity(
 
 1. claude.ai が /mcp を呼ぶと、401と認証の案内を返します。
 2. claude.ai が /register で自分を登録し、/authorize へ進みます。
-3. Worker が Cloudflare Access のログイン画面へ送ります。Accessのポリシーが、本人のメールアドレスだけを通します。
-4. /callback で Access の id_token を受け取り、署名・期限・発行元（iss）・宛先（aud）を確かめます。email が ALLOWED_EMAIL と同じときだけ承認を終えます。違えば403です。
-5. claude.ai がトークンを受け取り、以後は /mcp をトークン付きで呼びます。
+3. Worker が承認画面を出します。つなぐ相手の名前と戻り先を見せ、「つなぐ」を押したら Cloudflare Access のログイン画面へ送ります。Accessのポリシーが、本人のメールアドレスだけを通します。
+4. /callback で Access の id_token を受け取り、署名・期限・発行元（iss）・宛先（aud）・送ったときの nonce を確かめます。email が ALLOWED_EMAIL と同じときだけ承認を終えます。違えば403です。
+5. claude.ai がトークンを受け取り、以後は /mcp をトークン付きで呼びます。ALLOWED_EMAIL を変えると、前に渡したトークンは使えなくなります。
 
 つながるかどうかは、[コネクタの確認](connector-check.md)の手順で、実装の前に確かめます。
 

@@ -17,7 +17,7 @@ PRIVATE_FILE = re.compile(r"\.(keystore|jks|p12|pem|key)$|(^|/)(\.env|\.dev\.var
 PRIVATE_TEXT = {
     "秘密鍵": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY"),
     "トークン": re.compile(r"\b(gh[opsur]_\w{30,}|github_pat_\w{30,}|sk-ant-[\w-]{20,}|AKIA[A-Z0-9]{16})"),
-    "シークレットの値": re.compile(r"\b(APP_TOKEN|COOKIE_ENCRYPTION_KEY|GITHUB_CLIENT_SECRET)\s*[=:]\s*[\"']?\w{16,}"),
+    "シークレットの値": re.compile(r"\b(APP_TOKEN|COOKIE_ENCRYPTION_KEY|ACCESS_CLIENT_SECRET)\s*[=:]\s*[\"']?\w{16,}"),
     "非公開の文書へのリンク": re.compile(r"claude\.ai/(code/)?artifact/\w+"),
 }
 COMMIT = re.compile(r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S.*")
