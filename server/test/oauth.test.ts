@@ -159,8 +159,17 @@ it("でたらめなトークンは通さない", async () => {
 it("本人がログインすると、/mcp を呼べるトークンがclaude.aiに渡る", async () => {
   const token = await accessToken();
 
-  const response = await call("/mcp", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-  expect(response.status).toBe(501); // ツールはまだない
+  const response = await call("/mcp", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json, text/event-stream",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  expect(response.status).toBe(200);
+  expect(await response.text()).toContain("add_ideas");
   expect(token).not.toContain(env.ALLOWED_EMAIL);
 });
 
