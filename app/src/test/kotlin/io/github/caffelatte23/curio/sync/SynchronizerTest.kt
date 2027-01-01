@@ -11,6 +11,7 @@ import io.github.caffelatte23.curio.ui.SettingsFile
 import java.io.IOException
 import java.time.Clock
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
@@ -38,11 +39,11 @@ class SynchronizerTest {
     private fun test(run: suspend Synchronizer.(SyncStore) -> Unit) = runBlocking {
         settings.open { preferences ->
             val store = SyncStore(preferences, TestCipher)
-            Synchronizer(dao, store).run(store)
+            Synchronizer(dao, store, Clock.fixed(T0, ZoneOffset.UTC)).run(store)
         }
     }
 
-    private suspend fun Synchronizer.sync(token: String = TOKEN) = sync(CurioServer(Connection(server.url, token)))
+    private suspend fun Synchronizer.exchange(token: String = TOKEN) = sync(CurioServer(Connection(server.url, token)))
 
     private fun onServer(id: String, key: String) = server.row(id)?.getValue(key)?.jsonPrimitive?.content
 
@@ -51,7 +52,7 @@ class SynchronizerTest {
         val item = repository.add(ItemSource.Manual, ItemDraft("電気代"))
         val note = repository.change(item.id) { it.copy(note = "メモ") }.after
 
-        assertEquals(emptyList<Any>(), sync())
+        assertEquals(emptyList<Any>(), exchange())
 
         assertEquals("電気代", onServer(item.id, "title"))
         assertEquals(note.copy(seq = 2), dao.findById(item.id))
@@ -62,7 +63,7 @@ class SynchronizerTest {
     fun `100件より多くても、全部届く`() = test {
         repeat(101) { repository.add(ItemSource.Manual, ItemDraft("案$it")) }
 
-        sync()
+        exchange()
 
         assertEquals(2, server.requests.count { it.startsWith("POST") })
         assertEquals(emptyList<Any>(), dao.queued(1))
@@ -73,12 +74,12 @@ class SynchronizerTest {
         listOf("a", "b", "c").forEach { server.write(it) }
         server.write("d", "state" to JsonPrimitive("box"))
 
-        assertEquals(listOf("a", "b", "c"), sync().map { it.id })
+        assertEquals(listOf("a", "b", "c"), exchange().map { it.id })
         assertEquals(ItemState.Box, dao.findById("d")?.state)
         assertEquals(4L, store.lastSeq())
 
         server.write("a", "title" to JsonPrimitive("変えた題"))
-        assertEquals(emptyList<Any>(), sync())
+        assertEquals(emptyList<Any>(), exchange())
         assertEquals("変えた題", dao.findById("a")?.title)
         assertEquals("GET /api/sync?after=4&limit=500", server.requests.last())
     }
@@ -86,11 +87,11 @@ class SynchronizerTest {
     @Test
     fun `古い変更はサーバーの値に合わせる`() = test {
         server.write("a")
-        sync()
+        exchange()
         server.write("a", "note" to JsonPrimitive("別の端末"), "updatedAt" to JsonPrimitive("2026-12-29T00:00:00.000Z"))
 
         repository.change("a") { it.copy(note = "この端末") }
-        sync()
+        exchange()
 
         assertEquals("別の端末", dao.findById("a")?.note)
         assertEquals(emptyList<Any>(), dao.queued(1))
@@ -99,7 +100,7 @@ class SynchronizerTest {
     @Test
     fun `受け取る途中で変えた案は上書きせず、次の同期でサーバーの変更も入る`() = test { store ->
         listOf("a", "b", "c").forEach { server.write(it) }
-        sync()
+        exchange()
         server.write("a", "title" to JsonPrimitive("サーバーの題"))
         server.write("b", "title" to JsonPrimitive("サーバーの題"))
 
@@ -107,13 +108,13 @@ class SynchronizerTest {
             server.beforeAnswer = {}
             if (path.startsWith("/api/sync")) runBlocking { repository.change("a") { it.copy(note = "端末のメモ") } }
         }
-        sync()
+        exchange()
         assertEquals("端末のメモ", dao.findById("a")?.note)
         assertEquals("題", dao.findById("a")?.title)
         assertEquals("サーバーの題", dao.findById("b")?.title)
         assertEquals(3L, store.lastSeq())
 
-        sync()
+        exchange()
         assertEquals("端末のメモ", dao.findById("a")?.note)
         assertEquals("サーバーの題", dao.findById("a")?.title)
         assertEquals("端末のメモ", onServer("a", "note"))
@@ -122,15 +123,15 @@ class SynchronizerTest {
     @Test
     fun `途中で変えた案が古い変更だったときも、サーバーの値に合う`() = test {
         server.write("a")
-        sync()
+        exchange()
         server.write("a", "note" to JsonPrimitive("別の端末"), "updatedAt" to JsonPrimitive("2026-12-29T00:00:00.000Z"))
         server.beforeAnswer = { path ->
             server.beforeAnswer = {}
             if (path.startsWith("/api/sync")) runBlocking { repository.change("a") { it.copy(note = "この端末") } }
         }
 
-        sync()
-        sync()
+        exchange()
+        exchange()
 
         assertEquals("別の端末", dao.findById("a")?.note)
     }
@@ -139,12 +140,12 @@ class SynchronizerTest {
     fun `サーバーが案を失っていたら、自分の案は作り直し、Claudeの案はあきらめる`() = test {
         val item = repository.add(ItemSource.Manual, ItemDraft("題"))
         server.write("claude")
-        sync()
+        exchange()
         server.clear()
 
         repository.change(item.id) { it.copy(note = "メモ") }
         repository.change("claude") { it.moveTo(ItemState.Box) }
-        sync()
+        exchange()
 
         assertEquals("メモ", onServer(item.id, "note"))
         assertNull(server.row("claude"))
@@ -156,11 +157,11 @@ class SynchronizerTest {
         val item = repository.add(ItemSource.Manual, ItemDraft("題"))
 
         server.failure = 500
-        assertThrows(IOException::class.java) { runBlocking { sync() } }
+        assertThrows(IOException::class.java) { runBlocking { exchange() } }
         assertEquals(1, dao.queued(10).size)
 
         server.failure = null
-        sync()
+        exchange()
         assertEquals("題", onServer(item.id, "title"))
     }
 
@@ -168,7 +169,25 @@ class SynchronizerTest {
     fun `トークンが合わなければ、何も変えずに知らせる`() = test {
         repository.add(ItemSource.Manual, ItemDraft("題"))
 
-        assertThrows(WrongTokenException::class.java) { runBlocking { sync("wrong") } }
+        assertThrows(WrongTokenException::class.java) { runBlocking { exchange("wrong") } }
         assertEquals(1, dao.queued(10).size)
+    }
+
+    @Test
+    fun `同期の様子を残し、やり直す意味があるときだけ false を返す`() = test { store ->
+        assertEquals(true, sync())
+        assertEquals(SyncStatus(), store.status.first())
+
+        store.connect(Connection(server.url, TOKEN))
+        assertEquals(true, sync())
+        assertEquals(SyncStatus(T0), store.status.first())
+
+        server.failure = 503
+        assertEquals(false, sync())
+        assertEquals(SyncStatus(T0, SyncProblem.Unreachable), store.status.first())
+
+        server.failure = 401
+        assertEquals(true, sync())
+        assertEquals(SyncStatus(T0, SyncProblem.WrongToken), store.status.first())
     }
 }

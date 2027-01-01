@@ -3,6 +3,9 @@ package io.github.caffelatte23.curio.sync
 import io.github.caffelatte23.curio.item.ItemDao
 import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemState
+import java.io.IOException
+import java.time.Clock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -10,11 +13,31 @@ import kotlinx.coroutines.sync.withLock
 private const val MAX_CHANGES = 100
 
 /** 端末の変更を送ってから、サーバーの変更を受け取る。途中で失敗しても、次に続きから行える。 */
-class Synchronizer(private val dao: ItemDao, private val store: SyncStore) {
+class Synchronizer(
+    private val dao: ItemDao,
+    private val store: SyncStore,
+    private val clock: Clock = Clock.systemUTC(),
+) {
     private val mutex = Mutex()
 
+    /** 保存してあるつなぐ先と同期し、うまくいったかを残す。false なら、あとでやり直すと直るかもしれない。 */
+    suspend fun sync(): Boolean {
+        val connection = store.connection.first() ?: return true
+        try {
+            sync(CurioServer(connection))
+        } catch (_: WrongTokenException) {
+            store.saveProblem(SyncProblem.WrongToken)
+            return true
+        } catch (_: IOException) {
+            store.saveProblem(SyncProblem.Unreachable)
+            return false
+        }
+        store.saveSuccess(clock.instant())
+        return true
+    }
+
     /** 戻り値は、新しく届いた案。 */
-    suspend fun sync(server: CurioServer): List<ItemEntity> = mutex.withLock {
+    internal suspend fun sync(server: CurioServer): List<ItemEntity> = mutex.withLock {
         send(server)
         receive(server)
     }
