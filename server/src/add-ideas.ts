@@ -35,7 +35,7 @@ export function registerAddIdeas(server: McpServer, db: D1Database) {
     {
       title: "案を入れる",
       description:
-        "作るものの案を、本人の「届いた案」に入れる。1回に1〜10件。同じ題名の案がすでにあれば duplicate、長さや値が決まりに合わなければ invalid として弾き、残りは入れる。",
+        "作るものの案を、本人の「届いた案」に入れる。新しい案を出す前に list_items を呼び、同じ案を避け、採用と見送りの傾向を見ること。1回に1〜10件。同じ題名の案がすでにあれば duplicate、長さや値が決まりに合わなければ invalid として弾き、残りは入れる。",
       inputSchema,
       outputSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
