@@ -33,6 +33,12 @@ npm run dev      # 手元で動かす
    ALLOWED_EMAIL=<ログインに使う自分のメールアドレス>
    ```
 
+   アプリが使うトークンも作って足す。あとでアプリの設定に貼るので、パスワード管理アプリなどに控える。
+
+   ```bash
+   echo "APP_TOKEN=$(openssl rand -hex 32)" >> .env.deploy
+   ```
+
 3. 公開する。D1とKVがなければ、ここで作られる。
 
    ```bash

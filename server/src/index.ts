@@ -1,4 +1,5 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import { handleApi } from "./api";
 import { handleAuthorize, isOwner, type OAuthEnv, type Props } from "./authorize";
 import { serveMcp } from "./mcp";
 
@@ -25,6 +26,8 @@ async function handleMcp(request: Request, env: Env, ctx: ExecutionContext) {
 
 export default {
   fetch(request, env, ctx) {
-    return oauthProvider(new URL(request.url).origin).fetch(request, env, ctx);
+    const { origin, pathname } = new URL(request.url);
+    if (pathname.startsWith("/api/")) return handleApi(request, env);
+    return oauthProvider(origin).fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

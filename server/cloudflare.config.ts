@@ -15,6 +15,7 @@ export default defineConfig({
       ACCESS_CLIENT_ID: bindings.secret(),
       ACCESS_CLIENT_SECRET: bindings.secret(),
       ALLOWED_EMAIL: bindings.secret(),
+      APP_TOKEN: bindings.secret(),
     },
   },
 });

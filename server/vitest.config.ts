@@ -26,6 +26,7 @@ export default defineConfig({
           ACCESS_CLIENT_ID: "access-client",
           ACCESS_CLIENT_SECRET: "access-secret",
           ALLOWED_EMAIL: "me@example.com",
+          APP_TOKEN: "app-token",
         },
       },
     })),
