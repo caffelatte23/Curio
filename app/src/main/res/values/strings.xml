@@ -12,6 +12,13 @@
     <string name="separator">・</string>
 
     <string name="box_empty">箱はまだ空です。右下のボタンか、ほかのアプリの共有から案を入れられます。</string>
+    <string name="adopt">採用</string>
+    <string name="skip">見送り</string>
+    <string name="adopt_item">「%1$s」を採用</string>
+    <string name="skip_item">「%1$s」を見送り</string>
+    <string name="adopt_to_box">採用して箱に入れる</string>
+    <string name="skipped_message">見送りました</string>
+    <string name="back_to_box">箱に戻る</string>
     <string name="was_started">一度着手</string>
     <string name="source_claude">Claudeから</string>
     <string name="source_share">共有</string>
@@ -22,6 +29,9 @@
 
     <string name="item_title">題名</string>
     <string name="item_line">ひとこと</string>
+    <string name="item_summary">概要</string>
+    <string name="item_learn">学べること</string>
+    <string name="item_steps">最初の一歩</string>
     <string name="item_note">メモ</string>
     <string name="item_field">分野</string>
     <string name="item_size">大きさ</string>
@@ -65,6 +75,7 @@
     <string name="moved_days_ago">%1$d日前にうごいた</string>
 
     <string name="notice_added">「%1$s」を箱に入れました</string>
+    <string name="notice_skipped">「%1$s」を見送りました</string>
     <string name="notice_returned">「%1$s」を箱に戻しました</string>
     <string name="notice_moved">「%1$s」を進めました</string>
 

@@ -41,7 +41,8 @@ class CurioViewModel(
     private val syncStore: SyncStore,
     private val syncScheduler: SyncScheduler,
 ) : ViewModel() {
-    val box = repository.observe(ItemState.Box).asState()
+    /** 届いた案と箱の案。[progress] と同じわけで、まとめて読む。 */
+    val box = repository.observe(ItemState.Proposed, ItemState.Box).asState()
 
     /** 着手から形になったまで。別々に読むと、移した瞬間に同じ案が両方へ出るので、まとめて読む。 */
     val progress = repository.observe(
@@ -96,7 +97,7 @@ class CurioViewModel(
         launchWrite {
             // 続けて押されて、もう移ったあとなら何もしない
             val change = repository.change(item.id) { if (it.state == item.state) it.moveTo(target) else it }
-            if (change.before != change.after) noticeChannel.send(Notice(target.noticeText, item.title, change))
+            if (change.before != change.after) noticeChannel.send(Notice(change.noticeText, item.title, change))
         }
     }
 
@@ -112,5 +113,10 @@ class CurioViewModel(
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
-private val ItemState.noticeText: Int
-    get() = if (this == ItemState.Box) R.string.notice_returned else R.string.notice_moved
+private val ItemChange.noticeText: Int
+    get() = when (after.state) {
+        ItemState.Box if before.state == ItemState.Proposed -> R.string.notice_added
+        ItemState.Box -> R.string.notice_returned
+        ItemState.Skipped -> R.string.notice_skipped
+        else -> R.string.notice_moved
+    }
