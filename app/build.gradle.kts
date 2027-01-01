@@ -69,10 +69,11 @@ dependencies {
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.room.runtime)
-    implementation(libs.serialization.core)
+    implementation(libs.serialization.json)
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.sqlite.bundled.jvm)
 }
 
 // テストが設計の図と表を読むので、文書が変わったらテストし直す

@@ -12,6 +12,7 @@ const item = {
   field: null,
   size: null,
   state: "box",
+  wasStarted: false,
   createdAt: at(1),
   updatedAt: at(1),
 };
@@ -32,9 +33,9 @@ async function sync(after: number, limit = 500) {
 }
 
 it("作った案が、そのまま入る", async () => {
-  expect(await send(create({ title: " Ｃｕｒｉｏ ", field: "CLI", size: "month", note: "メモ" }))).toEqual([
-    "a applied",
-  ]);
+  expect(
+    await send(create({ title: " Ｃｕｒｉｏ ", field: "CLI", size: "month", note: "メモ", wasStarted: true })),
+  ).toEqual(["a applied"]);
 
   expect(await rows()).toEqual([
     {
@@ -48,7 +49,7 @@ it("作った案が、そのまま入る", async () => {
       size: "month",
       details: null,
       state: "box",
-      was_started: 0,
+      was_started: 1,
       duo_project_id: null,
       created_at: at(1),
       updated_at: at(1),

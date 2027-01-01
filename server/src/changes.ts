@@ -13,6 +13,7 @@ const editable = {
   field: z.string().nullable(),
   size: Size.nullable(),
   state: State,
+  wasStarted: z.boolean(),
 };
 
 const Create = z.strictObject({
@@ -23,7 +24,7 @@ const Update = z.strictObject({
   op: z.literal("update"),
   id,
   set: z
-    .strictObject({ ...editable, wasStarted: z.boolean() })
+    .strictObject(editable)
     .partial()
     .refine((set) => Object.keys(set).length > 0),
   updatedAt: time,
@@ -65,8 +66,8 @@ function resultOf(op: "create" | "update", applied: boolean, exists: boolean): R
 function create(db: D1Database, { item }: Create) {
   return db
     .prepare(
-      `INSERT INTO items (id, source, title, title_key, line, note, field, size, state, created_at, updated_at, seq)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NEXT_SEQ}) ON CONFLICT (id) DO NOTHING`,
+      `INSERT INTO items (id, source, title, title_key, line, note, field, size, state, was_started, created_at, updated_at, seq)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NEXT_SEQ}) ON CONFLICT (id) DO NOTHING`,
     )
     .bind(
       item.id,
@@ -78,6 +79,7 @@ function create(db: D1Database, { item }: Create) {
       item.field,
       item.size,
       item.state,
+      item.wasStarted ? 1 : 0,
       item.createdAt,
       item.updatedAt,
     );
