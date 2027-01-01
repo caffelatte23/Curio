@@ -84,6 +84,33 @@
     <string name="night_when_dark">暗い場所では夜の美術館にする</string>
     <string name="night_when_dark_description">端末のダークモードに合わせます</string>
 
+    <string name="settings">設定</string>
+    <string name="settings_server">Curioサーバー</string>
+    <string name="settings_server_note">つなぐと、Claudeが入れた案が箱に届きます。</string>
+    <string name="settings_look">見た目</string>
+    <string name="connection">つながり</string>
+    <string name="connected">つながっています</string>
+    <string name="not_connected">まだつないでいません</string>
+    <string name="connection_wrong_token">トークンが合いません</string>
+    <string name="connection_unreachable">つながりません</string>
+    <string name="server_url">サーバーのURL</string>
+    <string name="server_url_saved">設定済み</string>
+    <string name="token">トークン</string>
+    <string name="token_hint">トークンを貼る</string>
+    <string name="token_replace">貼り直す</string>
+    <string name="synced">最後に同期したのは%1$sです。Claudeが入れた案は、ここから届きます。</string>
+    <string name="elapsed_now">たった今</string>
+    <string name="elapsed_minutes">%1$d分前</string>
+    <string name="elapsed_hours">%1$d時間前</string>
+    <string name="elapsed_days">%1$d日前</string>
+    <string name="connect_title">Curioサーバーにつなぐ</string>
+    <string name="connect_lead">Claudeの案を受け取るのに使います。URLとトークンは、サーバーを公開したときのものです。</string>
+    <string name="connect">つなぐ</string>
+    <string name="connect_checking">確かめています…</string>
+    <string name="connect_bad_url">URLの形が違います。https:// で始まるURLを入れてください。</string>
+    <string name="connect_wrong_token">トークンが合いません。もう一度貼ってください。</string>
+    <string name="connect_unreachable">つながりませんでした。URLと電波を確かめてください。</string>
+
     <string name="onboarding_title">思いついた案も、\nClaudeの案も、ひとつの箱に</string>
     <string name="onboarding_lead">箱から選んで着手すると、形になるまでを「進行中」で見届けられます。</string>
     <string name="onboarding_manual">ひとことで入れる</string>

@@ -37,12 +37,12 @@ class SynchronizerTest {
 
     private fun test(run: suspend Synchronizer.(SyncStore) -> Unit) = runBlocking {
         settings.open { preferences ->
-            val store = SyncStore(preferences)
+            val store = SyncStore(preferences, TestCipher)
             Synchronizer(dao, store).run(store)
         }
     }
 
-    private suspend fun Synchronizer.sync(token: String = TOKEN) = sync(CurioServer(server.url, token))
+    private suspend fun Synchronizer.sync(token: String = TOKEN) = sync(CurioServer(Connection(server.url, token)))
 
     private fun onServer(id: String, key: String) = server.row(id)?.getValue(key)?.jsonPrimitive?.content
 

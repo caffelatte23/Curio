@@ -13,6 +13,12 @@ data object BoxScreen : NavKey
 data object ProgressScreen : NavKey
 
 @Serializable
+data object SettingsScreen : NavKey
+
+@Serializable
+data object ConnectScreen : NavKey
+
+@Serializable
 data object ThemeScreen : NavKey
 
 @Serializable

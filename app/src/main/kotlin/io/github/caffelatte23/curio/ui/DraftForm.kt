@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -103,13 +104,15 @@ private fun Labeled(label: String, hint: String?, content: @Composable () -> Uni
 }
 
 @Composable
-private fun InputField(
+internal fun InputField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
     modifier: Modifier = Modifier,
     minLines: Int = 1,
+    singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val colors = CurioTheme.colors
     OutlinedTextField(
@@ -119,6 +122,8 @@ private fun InputField(
         placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyLarge) },
         textStyle = MaterialTheme.typography.bodyLarge,
         minLines = minLines,
+        singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
         shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = colors.surface,

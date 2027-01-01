@@ -35,6 +35,9 @@ class FakeServer : ExternalResource() {
     /** null でなければ、何を聞かれてもこの番号で答える。 */
     var failure: Int? = null
 
+    /** null でなければ、何を聞かれてもこの中身で答える。 */
+    var page: String? = null
+
     /** 答える直前に呼ぶ。同期の途中で端末の案を変えるのに使う。 */
     var beforeAnswer: (path: String) -> Unit = {}
 
@@ -64,6 +67,7 @@ class FakeServer : ExternalResource() {
         val status = failure ?: if (header("Authorization") == "Bearer $TOKEN") 200 else 401
         val text = when {
             status != 200 -> ""
+            page != null -> page.orEmpty()
             method == "POST" -> change(Json.parseToJsonElement(body).jsonObject.getValue("changes").jsonArray)
             else -> sync(path)
         }.toByteArray()
