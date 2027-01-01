@@ -39,6 +39,8 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
         // null は読み込み中。案内が一瞬見えないように、読み終えるまでは何も出さない
         if (onboarded == false) {
             Onboarding(
+                connect = viewModel::connect,
+                onConnect = viewModel::finishOnboarding,
                 onStart = {
                     justStarted = true
                     viewModel.finishOnboarding()
