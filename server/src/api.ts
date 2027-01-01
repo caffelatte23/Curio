@@ -1,3 +1,4 @@
+import { applyChanges } from "./changes";
 import { readSync } from "./sync";
 
 /** アプリ用の窓口。トークンが合わなければ、どのパスでも401だけを返す。 */
@@ -9,6 +10,8 @@ export async function handleApi(request: Request, env: Pick<Env, "APP_TOKEN" | "
   switch (`${request.method} ${pathname}`) {
     case "GET /api/sync":
       return readSync(searchParams, env.DB);
+    case "POST /api/changes":
+      return applyChanges(request, env.DB);
     default:
       return new Response(null, { status: 404 });
   }
