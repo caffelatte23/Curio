@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.caffelatte23.curio.R
 import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemSource
+import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.ui.theme.Corners
 import io.github.caffelatte23.curio.ui.theme.CurioTheme
 import io.github.caffelatte23.curio.ui.theme.Sizes
@@ -41,11 +42,12 @@ import io.github.caffelatte23.curio.ui.theme.coverSurface
 import io.github.caffelatte23.curio.ui.theme.glassCard
 import io.github.caffelatte23.curio.ui.theme.plainTile
 
-/** 箱の一覧。[items] が null のあいだは読み込み中。 */
+/** 届いた案と箱の一覧。[items] が null のあいだは読み込み中。 */
 @Composable
 fun BoxList(
     items: List<ItemEntity>?,
     onItemClick: (ItemEntity) -> Unit,
+    onDecide: (ItemEntity, ItemState) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -55,24 +57,35 @@ fun BoxList(
         return
     }
     val listState = rememberLazyListState()
-    ShowNewFirstItem(listState, items.first().id)
+    val (incoming, boxed) = remember(items) { items.partition { it.state == ItemState.Proposed } }
+    ShowNewFirstItem(listState, if (incoming.isEmpty()) items.first().id else INCOMING)
     // 右下のボタンが最後の行に重ならないよう、下を空ける
     val bottom = contentPadding.calculateBottomPadding() + Spacing.BelowFab
     LazyColumn(
         modifier.fillMaxSize(),
         listState,
-        contentPadding = PaddingValues(start = Spacing.Screen, end = Spacing.Screen, bottom = bottom),
+        contentPadding = PaddingValues(bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        items(items, key = { it.id }) { item -> BoxCard(item, onClick = { onItemClick(item) }) }
+        if (incoming.isNotEmpty()) {
+            item(INCOMING) { Incoming(incoming, onItemClick, onDecide) }
+            if (boxed.isEmpty()) {
+                item { EmptyMessage(stringResource(R.string.box_empty)) }
+            }
+        }
+        items(boxed, key = { it.id }) { item ->
+            BoxCard(item, onClick = { onItemClick(item) }, Modifier.padding(horizontal = Spacing.Screen))
+        }
     }
 }
 
+private const val INCOMING = "incoming"
+
 @Composable
-private fun BoxCard(item: ItemEntity, onClick: () -> Unit) {
+private fun BoxCard(item: ItemEntity, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CurioTheme.colors
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .glassCard(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)

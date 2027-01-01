@@ -40,6 +40,9 @@ object Sizes {
     val AppMark = 30.dp
     val AppMarkIcon = 17.dp
 
+    /** 届いた案のカードの幅。次の案が端に少し見える。 */
+    val IncomingWidth = 276.dp
+
     /** 一覧の左に置く小さい表紙。 */
     val TileWidth = 44.dp
     val TileHeight = 56.dp

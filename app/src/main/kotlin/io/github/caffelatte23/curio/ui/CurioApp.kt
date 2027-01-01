@@ -80,7 +80,7 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         QuickAdd(onAdd = viewModel::add, openAtFirst = justStarted)
                     },
                 ) { padding ->
-                    BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, padding)
+                    BoxList(items, { backStack.open(ItemDetailScreen(it.id)) }, viewModel::move, padding)
                 }
             }
             entry<ProgressScreen> {
@@ -145,7 +145,13 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     onBack = { backStack.remove(screen) },
                     snackbarHostState = snackbarHostState,
                     bottomBar = {
-                        item?.let { current -> ItemDetailActions(current, onMove = { viewModel.move(current, it) }) }
+                        item?.let { current ->
+                            ItemDetailActions(
+                                item = current,
+                                onMove = { viewModel.move(current, it) },
+                                onBack = { backStack.remove(screen) },
+                            )
+                        }
                     },
                 ) { padding ->
                     item?.let { current ->
