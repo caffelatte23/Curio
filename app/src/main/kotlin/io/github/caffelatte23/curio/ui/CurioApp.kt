@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,13 +35,17 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
     val onboarded by viewModel.onboarded.collectAsStateWithLifecycle(null)
+    val askNotification = rememberNotificationRequest()
     var justStarted by rememberSaveable { mutableStateOf(false) }
     if (onboarded != true) {
         // null は読み込み中。案内が一瞬見えないように、読み終えるまでは何も出さない
         if (onboarded == false) {
             Onboarding(
                 connect = viewModel::connect,
-                onConnect = viewModel::finishOnboarding,
+                onConnect = {
+                    viewModel.finishOnboarding()
+                    askNotification()
+                },
                 onStart = {
                     justStarted = true
                     viewModel.finishOnboarding()
@@ -56,6 +61,9 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
     LaunchedEffect(viewModel, resources) {
         // 次の操作をしたら前の知らせはすぐ消し、「取り消す」がいつも直前の操作に効くようにする
         viewModel.notices.collectLatest { snackbarHostState.show(it, resources, viewModel) }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.openBoxes.collect { backStack.backToBox() }
     }
     NavDisplay(
         backStack = backStack,
@@ -102,11 +110,21 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                     backStack.remove(screen)
                 }, snackbarHostState) { padding ->
                     val (shownServer, shownTheme) = server to theme
-                    if (shownServer != null && shownTheme != null) {
+                    val context = LocalContext.current
+                    val notify by viewModel.notify.collectAsStateWithLifecycle(null)
+                    val permitted = rememberPermitted(viewModel::isNotifyPermitted)
+                    val askOrOpenSettings = rememberNotificationRequest { context.openNotificationSettings() }
+                    val notifyOn = notify?.let { it && permitted }
+                    if (shownServer != null && shownTheme != null && notifyOn != null) {
                         Settings(
                             server = shownServer,
+                            notify = notifyOn,
                             theme = shownTheme.theme,
                             now = rememberNow(),
+                            onNotifyChange = {
+                                viewModel.saveNotify(it)
+                                if (it && !permitted) askOrOpenSettings()
+                            },
                             onConnectClick = { backStack.open(ConnectScreen) },
                             onThemeClick = { backStack.open(ThemeScreen) },
                             modifier = Modifier.padding(padding),
@@ -123,7 +141,10 @@ fun CurioApp(viewModel: CurioViewModel, modifier: Modifier = Modifier) {
                         ConnectServer(
                             savedUrl = it,
                             connect = viewModel::connect,
-                            onConnect = { backStack.remove(screen) },
+                            onConnect = {
+                                backStack.remove(screen)
+                                askNotification()
+                            },
                             modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
                         )
                     }

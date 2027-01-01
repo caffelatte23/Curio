@@ -84,8 +84,8 @@ Duoとは、Duo側に外からプロジェクトを作る口ができてから�
 | 動作環境 | Android 12（minSdk 31）以上 | すりガラスのぼかしをそのまま使い、代わりの板は作らない |
 | 画面 | Kotlin、Jetpack Compose（Material 3） | きせかえはComposeのテーマで持つ |
 | 保存 | Room、DataStore、Android Keystore | 案とoutboxはRoom、設定はDataStore、トークンはKeystoreの鍵で暗号化する |
-| 同期 | WorkManager、OkHttp、kotlinx.serialization | 呼ぶAPIは2つで、薄い自前の呼び出しで足りる |
-| 通知 | NotificationCompat | 届いた案があるときの知らせ |
+| 同期 | WorkManager、HttpURLConnection、kotlinx.serialization | 呼ぶAPIは2つで、薄い自前の呼び出しで足りる |
+| 通知 | Notification（Android標準） | 届いた案があるときの知らせ |
 | サーバー | Cloudflare Workers（TypeScript）、D1、MCPの公式SDK（状態を持たない形） | 1人で使う規模に足り、認証のライブラリもそろう |
 | サーバーの認証 | workers-oauth-provider と Cloudflare Access（Access for SaaS） | コネクタが対応する認証に合わせ、ログインの確認もCloudflareの中で済ませる |
 | サーバーのデプロイ | cf | cf だけで通せるかは[コネクタの確認](connector-check.md)で一緒に見る |

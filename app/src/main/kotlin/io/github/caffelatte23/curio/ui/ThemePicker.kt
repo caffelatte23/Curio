@@ -18,12 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -77,7 +75,13 @@ fun ThemePicker(setting: ThemeSetting, onChange: (ThemeSetting) -> Unit, modifie
                 }
             }
         }
-        NightSwitch(setting.nightWhenDark, onChange = { onChange(setting.copy(nightWhenDark = it)) })
+        SwitchLine(
+            label = stringResource(R.string.night_when_dark),
+            description = stringResource(R.string.night_when_dark_description),
+            checked = setting.nightWhenDark,
+            onChange = { onChange(setting.copy(nightWhenDark = it)) },
+            modifier = Modifier.glassCard(Corners.Cover),
+        )
         Text(stringResource(R.string.theme_note), color = colors.muted, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -176,31 +180,4 @@ private fun BoxScope.SampleCover(cover: Cover, shift: Dp, tilt: Float) {
             .size(Sizes.SampleCoverWidth, Sizes.SampleCoverHeight)
             .coverSurface(cover, Corners.Tile),
     )
-}
-
-@Composable
-private fun NightSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .glassCard(Corners.Cover)
-            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.night_when_dark),
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                stringResource(R.string.night_when_dark_description),
-                color = CurioTheme.colors.sub,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Switch(checked, onCheckedChange = null)
-    }
 }

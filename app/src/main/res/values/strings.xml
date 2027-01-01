@@ -98,6 +98,13 @@
     <string name="settings">設定</string>
     <string name="settings_server">Curioサーバー</string>
     <string name="settings_server_note">つなぐと、Claudeが入れた案が箱に届きます。</string>
+    <string name="settings_notification">通知</string>
+    <string name="notify">届いた案を知らせる</string>
+    <string name="notify_description">Claudeから新しい案が入ったとき</string>
+    <string name="arrived_title">Claudeから案が%1$d件届きました</string>
+    <string name="arrived_one">「%1$s」。箱で採用か見送りを選べます。</string>
+    <string name="arrived_many">「%1$s」ほか%2$d件。箱で採用か見送りを選べます。</string>
+    <string name="open_box">箱を開く</string>
     <string name="settings_look">見た目</string>
     <string name="connection">つながり</string>
     <string name="connected">つながっています</string>

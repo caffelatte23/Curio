@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.caffelatte23.curio.item.CurioDatabase
 import io.github.caffelatte23.curio.item.ItemRepository
+import io.github.caffelatte23.curio.sync.ArrivalNotifier
 import io.github.caffelatte23.curio.sync.SyncScheduler
 import io.github.caffelatte23.curio.sync.SyncStore
 import io.github.caffelatte23.curio.sync.Synchronizer
@@ -18,7 +19,8 @@ class CurioApplication : Application() {
     val onboardingStore: OnboardingStore by lazy { OnboardingStore(settings) }
 
     val syncStore: SyncStore by lazy { SyncStore(settings, TokenCipher()) }
-    val synchronizer: Synchronizer by lazy { Synchronizer(dao, syncStore) }
+    val synchronizer: Synchronizer by lazy { Synchronizer(dao, syncStore, arrivalNotifier::notify) }
+    val arrivalNotifier: ArrivalNotifier by lazy { ArrivalNotifier(this, settings) }
     val syncScheduler: SyncScheduler by lazy { SyncScheduler(this) }
 
     private val dao by lazy { CurioDatabase.open(this).itemDao() }
