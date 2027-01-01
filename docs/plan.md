@@ -166,13 +166,13 @@ v0.1.0とv0.2.0は端末だけで動き、サーバーにつながなくても�
 
 #### v0.3-C 公開してつなぐ
 
-目的: 本物のコネクタで、ideaチャンネルから使える形にする。完了条件: mainへのpushで新しい版が出て、claude.aiのコネクタからつながる。
+目的: 本物のコネクタで、ideaチャンネルから使える形にする。完了条件: developへのpushで新しい版が出て、claude.aiのコネクタからつながる。
 
 **v0.3-C1 Cloudflareとclaude.ai**
 
 - v0.3-C1-1 Zero TrustにAccess for SaaSのアプリと、自分だけ通すポリシーを作る `human` `重要`
-- v0.3-C1-2 CloudflareにD1とKVを作り、[詳細設計](spec.md)の表にあるシークレットを入れる `human` `重要`
-- v0.3-C1-3 cf でのデプロイ手順をスクリプトにし、mainへのpushで出す `ai` `重要` `review`
+- v0.3-C1-2 [手順](../server/README.md#はじめて公開する)のとおり、シークレットを入れてはじめて公開する（D1とKVも作られる） `human` `重要`
+- v0.3-C1-3 cf でのデプロイ手順をスクリプトにし、developへのpushで出す `ai` `重要` `review`
 - v0.3-C1-4 claude.aiにカスタムコネクタとして足し、ideaチャンネルで使えるようにする `human`
 
 #### v0.3-Z v0.3.0の完了確認 `human`
