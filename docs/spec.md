@@ -133,7 +133,7 @@ seq が after より大きい行を、seq の小さい順に返します。
 ```json
 { "changes": [
   { "op": "create", "item": { "id": "01JG…", "source": "share", "title": "…", "line": "…",
-      "note": "", "field": null, "size": null, "state": "box",
+      "note": "", "field": null, "size": null, "state": "box", "wasStarted": false,
       "createdAt": "…", "updatedAt": "…" } },
   { "op": "update", "id": "01JG…", "set": { "state": "box" }, "updatedAt": "…" }
 ] }
@@ -169,9 +169,8 @@ data class ItemEntity(
 @Entity(tableName = "outbox")
 data class OutboxEntity(
     @PrimaryKey(autoGenerate = true) val localId: Long = 0,
-    val itemId: String, val op: String,      // create / update
+    val itemId: String,
     val payload: String,                     // 送るJSONそのもの
-    val createdAt: String,
 )
 ```
 
@@ -199,7 +198,7 @@ data class OutboxEntity(
 4. **反映する：** 受け取った行を item に書きます。outbox にまだ残っている行は飛ばします。最後に lastSeq を保存します。
 5. **知らせる：** 新しく届いた proposed が1件以上あり、アプリを開いていないときは、件数と1件目の題名で通知します。
 
-サーバーにつながずに始めた場合は、案は Room と outbox にだけ貯まります。あとでつなぐと、その時点で全部送ります。1人で使うので、ぶつかるのは2台の端末で同じ案を同時に変えたときだけで、そのときは後から変えた方が残ります。
+サーバーにつながずに始めた場合は、案は Room と outbox にだけ貯まります。outbox ができる前に入れた案も、移行のときに outbox に入れます。あとでつなぐと、その時点で全部送ります。1人で使うので、ぶつかるのは2台の端末で同じ案を同時に変えたときだけで、そのときは後から変えた方が残ります。
 
 ## 7. 認証
 
