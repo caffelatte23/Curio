@@ -13,6 +13,7 @@ import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.item.launchWrite
 import io.github.caffelatte23.curio.item.moveTo
 import io.github.caffelatte23.curio.sync.ConnectResult
+import io.github.caffelatte23.curio.sync.SyncScheduler
 import io.github.caffelatte23.curio.sync.SyncStore
 import io.github.caffelatte23.curio.sync.tryConnect
 import io.github.caffelatte23.curio.ui.theme.ThemeSetting
@@ -23,9 +24,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** 操作のあとの知らせ。[undo] があれば取り消せる。 */
 data class Notice(@param:StringRes val text: Int, val title: String, val undo: ItemChange? = null)
@@ -36,6 +39,7 @@ class CurioViewModel(
     private val themeStore: ThemeStore,
     private val onboardingStore: OnboardingStore,
     private val syncStore: SyncStore,
+    private val syncScheduler: SyncScheduler,
 ) : ViewModel() {
     val box = repository.observe(ItemState.Box).asState()
 
@@ -70,8 +74,14 @@ class CurioViewModel(
     val serverUrl: Flow<String> = syncStore.connection.map { it?.url.orEmpty() }
 
     /** 確かめている間に画面が作り直されても、途中で止めない。 */
-    suspend fun connect(url: String, token: String): ConnectResult =
-        viewModelScope.async { syncStore.tryConnect(url, token) }.await()
+    suspend fun connect(url: String, token: String): ConnectResult = viewModelScope.async {
+        syncStore.tryConnect(url, token).also { if (it == ConnectResult.Connected) syncScheduler.start() }
+    }.await()
+
+    /** アプリを開いたとき。つないでいなければ何もしない。 */
+    fun startSync() {
+        viewModelScope.launch { if (syncStore.connection.first() != null) syncScheduler.start() }
+    }
 
     fun item(id: String): Flow<ItemEntity?> = repository.observe(id)
 

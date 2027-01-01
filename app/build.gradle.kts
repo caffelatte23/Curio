@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.room.runtime)
     implementation(libs.serialization.json)
+    implementation(libs.work.runtime)
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)

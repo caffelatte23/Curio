@@ -24,7 +24,8 @@ class ItemRepositoryTest {
         override fun getZone() = ZoneOffset.UTC
         override fun withZone(zone: java.time.ZoneId?) = this
     }
-    private val repository by lazy { ItemRepository(dao, clock) }
+    private val repository by lazy { ItemRepository(dao, clock, onQueue = { queues++ }) }
+    private var queues = 0
 
     @Test
     fun `自分の案は、番号なしで箱に入る`() = runBlocking {
@@ -95,6 +96,7 @@ class ItemRepositoryTest {
 
         assertEquals(item, dao.findById(item.id))
         assertEquals(1, queued().size)
+        assertEquals(1, queues)
     }
 
     @Test
@@ -136,6 +138,7 @@ class ItemRepositoryTest {
         }
         repository.undo(change)
 
+        assertEquals(3, queues)
         assertEquals(
             listOf(
                 json(

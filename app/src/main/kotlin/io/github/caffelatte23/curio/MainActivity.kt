@@ -15,8 +15,15 @@ class MainActivity : ComponentActivity() {
     private val viewModel: CurioViewModel by viewModels {
         val app = application as CurioApplication
         viewModelFactory {
-            initializer { CurioViewModel(app.repository, app.themeStore, app.onboardingStore, app.syncStore) }
+            initializer {
+                CurioViewModel(app.repository, app.themeStore, app.onboardingStore, app.syncStore, app.syncScheduler)
+            }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.startSync()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

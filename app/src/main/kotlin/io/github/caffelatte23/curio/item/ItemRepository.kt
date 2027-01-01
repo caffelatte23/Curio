@@ -5,7 +5,12 @@ import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 
 /** 案の書き込みは必ずここを通し、updatedAt の付け忘れを防ぐ。 */
-class ItemRepository(private val dao: ItemDao, private val clock: Clock = Clock.systemUTC()) {
+class ItemRepository(
+    private val dao: ItemDao,
+    private val clock: Clock = Clock.systemUTC(),
+    /** 送る変更ができたときに呼ぶ。 */
+    private val onQueue: () -> Unit = {},
+) {
     fun observe(vararg states: ItemState): Flow<List<ItemEntity>> = dao.observeByState(states.toList())
 
     fun observe(id: String): Flow<ItemEntity?> = dao.observeById(id)
@@ -32,14 +37,19 @@ class ItemRepository(private val dao: ItemDao, private val clock: Clock = Clock.
             seq = null,
         )
         dao.add(item)
+        onQueue()
         return item
     }
 
     /** 案を変える。戻り値を [undo] に渡すと取り消せる。中身が同じなら何もしない。 */
-    suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemChange = dao.change(id) { before ->
-        val after = transform(before)
-        // サーバーは updatedAt が新しい変更だけを受け取る。端末の時計が戻っても、必ず前の値より進める
-        if (after == before) before else after.copy(updatedAt = maxOf(now(), before.updatedAt.plusMillis(1)))
+    suspend fun change(id: String, transform: (ItemEntity) -> ItemEntity): ItemChange {
+        val change = dao.change(id) { before ->
+            val after = transform(before)
+            // サーバーは updatedAt が新しい変更だけを受け取る。端末の時計が戻っても、必ず前の値より進める
+            if (after == before) before else after.copy(updatedAt = maxOf(now(), before.updatedAt.plusMillis(1)))
+        }
+        if (change.before != change.after) onQueue()
+        return change
     }
 
     /** [change] が変えた項目だけを元に戻す。あとから変わったほかの項目は残す。 */
