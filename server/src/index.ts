@@ -1,5 +1,6 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { handleAuthorize, isOwner, type OAuthEnv, type Props } from "./authorize";
+import { serveMcp } from "./mcp";
 
 /** 公開するURLを設定に書かずに済むよう、呼ばれたURLから作る。 */
 function oauthProvider(origin: string) {
@@ -15,11 +16,11 @@ function oauthProvider(origin: string) {
   });
 }
 
-/** トークンが正しいときだけ呼ばれる。中身のツールはv0.3-B2で作る。 */
-async function handleMcp(_request: Request, env: Env, ctx: ExecutionContext) {
+/** トークンが正しいときだけ呼ばれる。 */
+async function handleMcp(request: Request, env: Env, ctx: ExecutionContext) {
   // 許すメールアドレスを変えたら、前に渡したトークンも使えなくする
   if (!isOwner(env, (ctx.props as Props).email)) return new Response(null, { status: 403 });
-  return new Response(null, { status: 501 });
+  return serveMcp(request, env);
 }
 
 export default {
