@@ -1,0 +1,47 @@
+name: 公開
+
+on:
+  push:
+    branches: [develop]
+    paths: [server/**]
+
+permissions:
+  contents: read
+
+# 途中で止めると表とコードがずれるので、前の公開が終わるのを待つ
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: 検査
+        working-directory: server
+        run: npm ci --no-audit --no-fund && npm run ci
+
+      # ログは誰でも読めるので、URLとidを伏せる。トークンは、最初の公開が済むまで登録されない
+      - name: 公開
+        working-directory: server
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN がないので、公開しません"
+            exit 0
+          fi
+          npm run deploy 2>&1 | sed -E 's/[a-z0-9.-]+\.workers\.dev/***/g; s/[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}/***/g'

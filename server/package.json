@@ -7,6 +7,7 @@
   },
   "scripts": {
     "ci": "biome ci . && cf build && tsc && vitest run",
+    "deploy": "node scripts/deploy.mjs",
     "dev": "cf dev",
     "format": "biome check --write ."
   },
