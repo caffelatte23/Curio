@@ -5,9 +5,11 @@ import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemState
 import java.io.IOException
 import java.time.Clock
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** サーバーが1回に受け取る件数の上限。 */
 private const val MAX_CHANGES = 100
@@ -16,6 +18,8 @@ private const val MAX_CHANGES = 100
 class Synchronizer(
     private val dao: ItemDao,
     private val store: SyncStore,
+    /** 新しく届いた案を渡す。 */
+    private val onArrive: suspend (List<ItemEntity>) -> Unit,
     private val clock: Clock = Clock.systemUTC(),
 ) {
     private val mutex = Mutex()
@@ -36,8 +40,7 @@ class Synchronizer(
         return true
     }
 
-    /** 戻り値は、新しく届いた案。 */
-    internal suspend fun sync(server: CurioServer): List<ItemEntity> = mutex.withLock {
+    internal suspend fun sync(server: CurioServer) = mutex.withLock {
         send(server)
         receive(server)
     }
@@ -55,19 +58,29 @@ class Synchronizer(
         }
     }
 
-    private suspend fun receive(server: CurioServer): List<ItemEntity> {
+    private suspend fun receive(server: CurioServer) {
         val arrived = mutableListOf<ItemEntity>()
+        try {
+            receive(server, arrived)
+        } finally {
+            // 保存した案は次の同期では新しくない。途中で止まっても、そこまでの分は今知らせる
+            if (arrived.isNotEmpty()) withContext(NonCancellable) { onArrive(arrived) }
+        }
+    }
+
+    private suspend fun receive(server: CurioServer, arrived: MutableList<ItemEntity>) {
         var after = store.lastSeq()
         var skipped: Long? = null
         do {
             val page = server.receive(after)
-            val saved = dao.save(page.items.map { it.toEntity() })
-            arrived += saved.added.filter { it.state == ItemState.Proposed }
+            val saved = withContext(NonCancellable) {
+                dao.save(page.items.map { it.toEntity() })
+                    .also { saved -> arrived += saved.added.filter { it.state == ItemState.Proposed } }
+            }
             skipped = skipped ?: saved.firstSkippedSeq
             after = page.lastSeq
             // 飛ばした案は次の同期でもう一度受け取る。先へ進めると、その案のサーバーでの変更に気づけない
             store.saveLastSeq(skipped?.minus(1) ?: after)
         } while (page.hasMore)
-        return arrived
     }
 }

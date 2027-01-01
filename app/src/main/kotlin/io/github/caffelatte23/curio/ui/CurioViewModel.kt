@@ -12,6 +12,7 @@ import io.github.caffelatte23.curio.item.ItemSource
 import io.github.caffelatte23.curio.item.ItemState
 import io.github.caffelatte23.curio.item.launchWrite
 import io.github.caffelatte23.curio.item.moveTo
+import io.github.caffelatte23.curio.sync.ArrivalNotifier
 import io.github.caffelatte23.curio.sync.ConnectResult
 import io.github.caffelatte23.curio.sync.SyncScheduler
 import io.github.caffelatte23.curio.sync.SyncStore
@@ -40,6 +41,7 @@ class CurioViewModel(
     private val onboardingStore: OnboardingStore,
     private val syncStore: SyncStore,
     private val syncScheduler: SyncScheduler,
+    private val notifier: ArrivalNotifier,
 ) : ViewModel() {
     /** 届いた案と箱の案。[progress] と同じわけで、まとめて読む。 */
     val box = repository.observe(ItemState.Proposed, ItemState.Box).asState()
@@ -78,6 +80,23 @@ class CurioViewModel(
     suspend fun connect(url: String, token: String): ConnectResult = viewModelScope.async {
         syncStore.tryConnect(url, token).also { if (it == ConnectResult.Connected) syncScheduler.start() }
     }.await()
+
+    private val openBoxChannel = Channel<Unit>(Channel.CONFLATED)
+
+    /** 通知から開かれて、箱へ移るとき。 */
+    val openBoxes: Flow<Unit> = openBoxChannel.receiveAsFlow()
+
+    fun openBox() {
+        openBoxChannel.trySend(Unit)
+    }
+
+    val notify: Flow<Boolean> = notifier.enabled
+
+    fun saveNotify(value: Boolean) {
+        launchWrite { notifier.saveEnabled(value) }
+    }
+
+    fun isNotifyPermitted(): Boolean = notifier.permitted
 
     /** アプリを開いたとき。つないでいなければ何もしない。 */
     fun startSync() {

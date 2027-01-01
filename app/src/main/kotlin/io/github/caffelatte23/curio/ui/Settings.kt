@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,8 +45,10 @@ data class ServerState(val connected: Boolean, val status: SyncStatus)
 @Composable
 fun Settings(
     server: ServerState,
+    notify: Boolean,
     theme: AppTheme,
     now: Instant,
+    onNotifyChange: (Boolean) -> Unit,
     onConnectClick: () -> Unit,
     onThemeClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -66,6 +70,14 @@ fun Settings(
             } else {
                 LinkLine(stringResource(R.string.connect_title), value = "", onConnectClick)
             }
+        }
+        Section(stringResource(R.string.settings_notification)) {
+            SwitchLine(
+                label = stringResource(R.string.notify),
+                description = stringResource(R.string.notify_description),
+                checked = notify,
+                onChange = onNotifyChange,
+            )
         }
         Section(stringResource(R.string.settings_look)) {
             LinkLine(stringResource(R.string.theme), stringResource(theme.label), onThemeClick) {
@@ -114,6 +126,31 @@ private fun Line(label: String, modifier: Modifier = Modifier, value: @Composabl
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         value()
+    }
+}
+
+/** 行のどこを押しても切り替わるスイッチ。 */
+@Composable
+fun SwitchLine(
+    label: String,
+    description: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(description, color = CurioTheme.colors.sub, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked, onCheckedChange = null)
     }
 }
 

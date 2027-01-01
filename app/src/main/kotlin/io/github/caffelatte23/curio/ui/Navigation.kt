@@ -35,8 +35,13 @@ fun List<NavKey>.currentTab(): Tab? = Tab.entries.find { it.screen == lastOrNull
 /** タブを切り替える。どのタブからも、戻ると箱に着く。 */
 fun MutableList<NavKey>.switchTo(tab: Tab) {
     if (currentTab() == tab) return
-    while (size > 1) removeAt(lastIndex)
+    backToBox()
     if (tab != Tab.Box) add(tab.screen)
+}
+
+/** 上に開いた画面をすべて閉じて、箱に戻る。 */
+fun MutableList<NavKey>.backToBox() {
+    while (size > 1) removeAt(lastIndex)
 }
 
 /** 画面を上に開く。2度押しで同じ画面が重ならないようにする。 */

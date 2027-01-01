@@ -1,6 +1,7 @@
 package io.github.caffelatte23.curio.sync
 
 import io.github.caffelatte23.curio.item.ItemDraft
+import io.github.caffelatte23.curio.item.ItemEntity
 import io.github.caffelatte23.curio.item.ItemRepository
 import io.github.caffelatte23.curio.item.ItemSource
 import io.github.caffelatte23.curio.item.ItemState
@@ -39,11 +40,18 @@ class SynchronizerTest {
     private fun test(run: suspend Synchronizer.(SyncStore) -> Unit) = runBlocking {
         settings.open { preferences ->
             val store = SyncStore(preferences, TestCipher)
-            Synchronizer(dao, store, Clock.fixed(T0, ZoneOffset.UTC)).run(store)
+            Synchronizer(dao, store, { arrived += it }, Clock.fixed(T0, ZoneOffset.UTC)).run(store)
         }
     }
 
-    private suspend fun Synchronizer.exchange(token: String = TOKEN) = sync(CurioServer(Connection(server.url, token)))
+    private val arrived = mutableListOf<ItemEntity>()
+
+    /** 戻り値は、新しく届いたと知らせた案。 */
+    private suspend fun Synchronizer.exchange(token: String = TOKEN): List<ItemEntity> {
+        arrived.clear()
+        sync(CurioServer(Connection(server.url, token)))
+        return arrived.toList()
+    }
 
     private fun onServer(id: String, key: String) = server.row(id)?.getValue(key)?.jsonPrimitive?.content
 
@@ -189,5 +197,18 @@ class SynchronizerTest {
         server.failure = 401
         assertEquals(true, sync())
         assertEquals(SyncStatus(T0, SyncProblem.WrongToken), store.status.first())
+    }
+
+    @Test
+    fun `途中で失敗しても、受け取った分は知らせ、残りは次に知らせる`() = test {
+        listOf("a", "b", "c").forEach { server.write(it) }
+        server.beforeAnswer = { if ("after=2" in it) server.failure = 503 }
+
+        assertThrows(IOException::class.java) { runBlocking { exchange() } }
+        assertEquals(listOf("a", "b"), arrived.map { it.id })
+
+        server.beforeAnswer = {}
+        server.failure = null
+        assertEquals(listOf("c"), exchange().map { it.id })
     }
 }

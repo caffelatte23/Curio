@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#07080D</color>
+    <!-- 通知の印の色。アプリの印と同じ暖色 -->
+    <color name="notification">#E39A55</color>
 </resources>
